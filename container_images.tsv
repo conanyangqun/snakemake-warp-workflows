@@ -1,0 +1,9 @@
+key	docker_image	local_sif	used_by
+picard	us.gcr.io/broad-gotc-prod/picard-cloud:2.26.10	picard-cloud_2.26.10.sif	Picard 各分析/QC 步骤
+bwa	us.gcr.io/broad-gotc-prod/samtools-picard-bwa:1.0.2-0.7.15-2.26.10-1643840748	samtools-picard-bwa.sif	SamToFastq + BWA MEM + MergeBamAlignment
+gatk_bqsr	us.gcr.io/broad-gatk/gatk:4.3.0.0	gatk_4.3.0.0.sif	BaseRecalibrator / ApplyBQSR / GatherBQSRReports（与 WARP 保持一致）
+gatk	us.gcr.io/broad-gatk/gatk:4.6.1.0	gatk_4.6.1.0.sif	HaplotypeCaller / ReblockGVCF / ValidateVariants
+verify_bam_id	us.gcr.io/broad-gotc-prod/verify-bam-id:1.0.1-c1cba76e979904eb69c31520a0d7f5be63c72253-1639071840	verify-bam-id.sif	CheckContamination（可选）
+picard_python	us.gcr.io/broad-gotc-prod/picard-python:1.0.0-2.26.10-1663951039	picard-python.sif	ScatterIntervalList（可选 scatter）
+samtools	us.gcr.io/broad-gotc-prod/samtools:1.0.0-1.11-1624651616	samtools_1.11.sif	BAM -> CRAM（可选）
+python	us.gcr.io/broad-dsp-gcr-public/base/python:3.9-debian	python_3.9-debian.sif	CreateSequenceGroupingTSV（可选 BQSR scatter）
