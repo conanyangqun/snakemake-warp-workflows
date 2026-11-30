@@ -1,0 +1,21 @@
+import os
+import csv
+import glob
+
+shell.executable("bash")
+
+WORKFLOW_DIR = workflow.basedir
+configfile: os.path.join(WORKFLOW_DIR, "config.yaml")
+
+include: os.path.join(WORKFLOW_DIR, "rules", "common.smk")
+include: os.path.join(WORKFLOW_DIR, "rules", "preprocessing.smk")
+include: os.path.join(WORKFLOW_DIR, "rules", "alignment.smk")
+include: os.path.join(WORKFLOW_DIR, "rules", "bqsr.smk")
+include: os.path.join(WORKFLOW_DIR, "rules", "qc.smk")
+include: os.path.join(WORKFLOW_DIR, "rules", "variant_calling.smk")
+include: os.path.join(WORKFLOW_DIR, "rules", "cram.smk")
+
+
+rule all:
+    input:
+        all_outputs()

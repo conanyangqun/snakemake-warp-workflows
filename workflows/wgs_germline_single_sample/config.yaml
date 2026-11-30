@@ -1,0 +1,54 @@
+samples: ""
+input_dir: ""
+output_dir: "results"
+reference_dir: ""
+
+references:
+  ref_fasta: "ref/Homo_sapiens_assembly38.fasta"
+  ref_fasta_index: "ref/Homo_sapiens_assembly38.fasta.fai"
+  ref_dict: "ref/Homo_sapiens_assembly38.dict"
+  ref_alt: "ref/Homo_sapiens_assembly38.alt"
+  ref_amb: "ref/Homo_sapiens_assembly38.fasta.amb"
+  ref_ann: "ref/Homo_sapiens_assembly38.fasta.ann"
+  ref_bwt: "ref/Homo_sapiens_assembly38.fasta.bwt"
+  ref_pac: "ref/Homo_sapiens_assembly38.fasta.pac"
+  ref_sa: "ref/Homo_sapiens_assembly38.fasta.sa"
+  dbsnp_vcf: "ref/Homo_sapiens_assembly38.dbsnp138.vcf.gz"
+  dbsnp_vcf_index: "ref/Homo_sapiens_assembly38.dbsnp138.vcf.gz.tbi"
+  known_indels_vcfs: []
+  known_indels_indices: []
+  calling_interval_list: "ref/wgs_calling_regions.hg38.interval_list"
+  evaluation_interval_list: "ref/wgs_evaluation_regions.hg38.interval_list"
+  wgs_coverage_interval_list: "ref/wgs_coverage_regions.hg38.interval_list"
+  haplotype_database_file: ""
+  contamination_sites_ud: ""
+  contamination_sites_bed: ""
+  contamination_sites_mu: ""
+
+options:
+  perform_bqsr: true
+  check_contamination: false
+  cross_check_fingerprints: false
+  unmap_contaminant_reads: true
+  allow_empty_ref_alt: false
+  compression_level: 2
+  alignment_threads: 8
+  read_length: 250
+  bqsr_scatter: false
+  haplotype_scatter_count: 1
+  break_bands_at_multiples_of: 100000
+  reblock: false
+  output_cram: true
+  validate_cram: false
+  validate_vcf: true
+  collect_gc_bias_metrics: true
+
+containers:
+  picard: "docker://us.gcr.io/broad-gotc-prod/picard-cloud:2.26.10"
+  bwa: "docker://us.gcr.io/broad-gotc-prod/samtools-picard-bwa:1.0.2-0.7.15-2.26.10-1643840748"
+  gatk_bqsr: "docker://us.gcr.io/broad-gatk/gatk:4.3.0.0"
+  gatk: "docker://us.gcr.io/broad-gatk/gatk:4.6.1.0"
+  verify_bam_id: "docker://us.gcr.io/broad-gotc-prod/verify-bam-id:1.0.1-c1cba76e979904eb69c31520a0d7f5be63c72253-1639071840"
+  picard_python: "docker://us.gcr.io/broad-gotc-prod/picard-python:1.0.0-2.26.10-1663951039"
+  samtools: "docker://us.gcr.io/broad-gotc-prod/samtools:1.0.0-1.11-1624651616"
+  python: "docker://us.gcr.io/broad-dsp-gcr-public/base/python:3.9-debian"
