@@ -1,0 +1,11 @@
+import shlex
+
+from snakemake.shell import shell
+
+q = shlex.quote
+shell(" ".join([
+    "java", "-Xms2000m", "-Xmx3000m", "-jar", "/usr/picard/picard.jar",
+    "CalculateReadGroupChecksum",
+    "INPUT=" + q(snakemake.input.bam),
+    "OUTPUT=" + q(snakemake.output[0]),
+]))

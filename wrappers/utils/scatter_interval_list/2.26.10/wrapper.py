@@ -1,0 +1,34 @@
+import shlex
+
+from snakemake.shell import shell
+
+q = shlex.quote
+p = snakemake.params
+cmd = f"""
+set -e
+mkdir -p picard_out
+java -Xms1000m -Xmx1500m -jar /usr/gitc/picard.jar IntervalListTools \\
+  SCATTER_COUNT={p.scatter_count} \\
+  SUBDIVISION_MODE=BALANCING_WITHOUT_INTERVAL_SUBDIVISION_WITH_OVERFLOW \\
+  UNIQUE=true SORT=true \\
+  BREAK_BANDS_AT_MULTIPLES_OF={p.break_bands_at_multiples_of} \\
+  INPUT={q(snakemake.input.intervals)} \\
+  OUTPUT=picard_out
+python3 - {q(snakemake.output[0])} <<'PY'
+import glob
+import os
+import shutil
+import sys
+
+outdir = sys.argv[1]
+os.makedirs(outdir, exist_ok=True)
+intervals = sorted(glob.glob("picard_out/*/*.interval_list"))
+if not intervals:
+    sys.exit("IntervalListTools produced no interval lists")
+for i, src in enumerate(intervals):
+    dst = os.path.join(outdir, "interval_{{}}.interval_list".format(i + 1))
+    shutil.copy(src, dst)
+print("scattered into {{}} interval lists".format(len(intervals)))
+PY
+"""
+shell(cmd)
