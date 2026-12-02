@@ -1,5 +1,8 @@
 if opt("output_cram", True):
     rule bam_to_cram:
+        """
+        将 BAM 转换为 CRAM文件
+        """
         input:
             bam=final_bam("{sample}"),
             ref_fasta=ref("ref_fasta"),
@@ -16,6 +19,9 @@ if opt("output_cram", True):
 
 if opt("output_cram", True) and opt("validate_cram", False):
     rule validate_cram:
+        """
+        验证CRAM文件
+        """
         input:
             bam=cram_path("{sample}"),
             ref_fasta=ref("ref_fasta"),

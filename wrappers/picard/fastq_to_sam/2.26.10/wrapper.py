@@ -4,6 +4,8 @@ from snakemake.shell import shell
 
 q = shlex.quote
 p = snakemake.params
+# 优化
+# 不要在wrapper中写死picard的路径
 args = [
     "java", "-Xmx4g", "-jar", "/usr/picard/picard.jar", "FastqToSam",
     "F1=" + q(snakemake.input.fq1),

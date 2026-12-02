@@ -51,6 +51,7 @@ def hc_vcfs_input(wildcards: Any) -> List[str]:
 
 
 if HC_SCATTER > 1:
+    # 分块检出变异
     checkpoint scatter_calling_intervals:
         input:
             intervals=ref("calling_interval_list"),
@@ -64,6 +65,7 @@ if HC_SCATTER > 1:
         wrapper:
             wrap("utils/scatter_interval_list/2.26.10")
 else:
+    # 单次检出变异
     rule scatter_calling_intervals:
         input:
             intervals=ref("calling_interval_list"),
@@ -74,6 +76,9 @@ else:
 
 
 rule haplotype_caller:
+    """
+    HC检出变异
+    """
     input:
         bam=final_bam("{sample}"),
         bai=final_index("{sample}"),
@@ -83,7 +88,7 @@ rule haplotype_caller:
         vcf=hc_vcf("{sample}", "{i}"),
         index=hc_vcf("{sample}", "{i}") + ".tbi",
     params:
-        contamination=contamination_value,
+        contamination=contamination_value, # 来自于污染检测
     container:
         cont("gatk")
     wrapper:
@@ -91,6 +96,9 @@ rule haplotype_caller:
 
 
 rule merge_vcfs:
+    """
+    合并所有的GVCFs
+    """
     input:
         vcfs=hc_vcfs_input,
     output:
@@ -101,9 +109,12 @@ rule merge_vcfs:
     wrapper:
         wrap("picard/merge_vcfs/2.26.10")
 
-
+# 是否执行GVCF的reblock
 if REBLOCK:
     rule reblock_gvcf:
+        """
+        对GCVF进行reblocking
+        """
         input:
             vcf=merged_vcf("{sample}"),
             index=merged_vcf("{sample}") + ".tbi",
@@ -118,6 +129,9 @@ if REBLOCK:
 
 
 rule select_final_vcf:
+    """
+    选择最终的GVCF文件（reblock 或 未reblock）
+    """
     input:
         final_vcf_source,
     output:
@@ -126,9 +140,12 @@ rule select_final_vcf:
     shell:
         "ln -sf {input[0]:q} {output.vcf:q} && ln -sf {input[1]:q} {output.index:q}"
 
-
+# 是否验证VCF
 if opt("validate_vcf", True):
     rule validate_variants:
+        """
+        验证VCF文件
+        """
         input:
             vcf=final_vcf("{sample}"),
             index=final_vcf("{sample}") + ".tbi",
@@ -146,6 +163,9 @@ if opt("validate_vcf", True):
 
 
 rule collect_variant_calling_metrics:
+    """
+    收集变异的QC指标
+    """
     input:
         vcf=final_vcf("{sample}"),
         index=final_vcf("{sample}") + ".tbi",

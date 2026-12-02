@@ -1,4 +1,7 @@
 rule sam_to_fastq_bwa_mem_mba:
+    """
+    将 单个uBAM 转换为 FASTQ 并执行比对、合并元信息
+    """
     input:
         ubam=u_path("{sample}", "{unit}"),
         ref_fasta=ref("ref_fasta"),
@@ -23,6 +26,9 @@ rule sam_to_fastq_bwa_mem_mba:
 
 
 rule collect_unsorted_readgroup_metrics:
+    """
+    统计比对后 RG-BAM 的QC信息
+    """
     input:
         bam=aln_bam("{sample}", "{unit}"),
     output:
@@ -54,6 +60,9 @@ rule collect_unsorted_readgroup_metrics:
 
 
 rule mark_duplicates:
+    """
+    合并 sample-bam 并标记冗余
+    """
     input:
         bams=lambda wildcards: [
             aln_bam(wildcards.sample, unit) for unit in unit_ids(wildcards.sample)
@@ -70,6 +79,9 @@ rule mark_duplicates:
 
 
 rule sort_sam:
+    """
+    排序 BAM
+    """
     input:
         bam=os.path.join(OUT, "aligned", "{sample}", "{sample}.duplicates_marked.bam"),
     output:
@@ -85,6 +97,9 @@ rule sort_sam:
 
 
 rule select_final_bam:
+    """
+    根据是否进行 BQSR（分块、不分块）汇总 BAM 文件
+    """
     input:
         final_bam_source,
     output:

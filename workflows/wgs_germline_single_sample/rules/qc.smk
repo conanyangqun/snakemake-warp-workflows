@@ -1,5 +1,8 @@
 if opt("cross_check_fingerprints", False) and ref_optional("haplotype_database_file"):
     rule cross_check_fingerprints:
+        """
+        交叉验证指纹
+        """
         input:
             bams=lambda wildcards: [
                 aln_bam(wildcards.sample, unit) for unit in unit_ids(wildcards.sample)
@@ -17,6 +20,9 @@ if opt("cross_check_fingerprints", False) and ref_optional("haplotype_database_f
 
 if opt("check_contamination", False):
     rule check_contamination:
+        """
+        检查污染情况
+        """
         input:
             bam=sorted_bam("{sample}"),
             bai=sorted_index("{sample}"),
@@ -40,6 +46,9 @@ if opt("check_contamination", False):
 
 
 rule collect_readgroup_metrics:
+    """
+    计算 RG 级别的QC指标
+    """
     input:
         bam=final_bam("{sample}"),
         bai=final_index("{sample}"),
@@ -64,6 +73,9 @@ rule collect_readgroup_metrics:
 
 
 rule collect_aggregation_metrics:
+    """
+    计算样本级别的QC指标
+    """
     input:
         bam=final_bam("{sample}"),
         bai=final_index("{sample}"),
@@ -102,6 +114,9 @@ rule collect_aggregation_metrics:
 
 
 rule calculate_read_group_checksum:
+    """
+    计算 RG 级别的校验和
+    """
     input:
         bam=final_bam("{sample}"),
     output:
@@ -113,6 +128,9 @@ rule calculate_read_group_checksum:
 
 
 rule collect_wgs_metrics:
+    """
+    计算 WGS 级别的QC指标
+    """
     input:
         bam=final_bam("{sample}"),
         bai=final_index("{sample}"),
@@ -130,6 +148,9 @@ rule collect_wgs_metrics:
 
 
 rule collect_raw_wgs_metrics:
+    """
+    计算 WGS 级别的原始QC指标
+    """
     input:
         bam=final_bam("{sample}"),
         bai=final_index("{sample}"),

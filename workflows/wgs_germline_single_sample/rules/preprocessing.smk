@@ -21,6 +21,9 @@ def selected_ubam_source(wildcards: Any) -> str:
 
 
 rule import_ubam:
+    """
+    将 uBAM 文件链接到输出目录
+    """
     input:
         source=lambda wildcards: unit_spec(wildcards)["path"],
     output:
@@ -30,6 +33,9 @@ rule import_ubam:
 
 
 rule fastq_to_ubam:
+    """
+    将 FASTQ 文件转换为 uBAM文件
+    """
     input:
         fq1=lambda wildcards: unit_spec(wildcards)["fq1"],
         fq2=lambda wildcards: unit_spec(wildcards)["fq2"] or [],
@@ -48,6 +54,9 @@ rule fastq_to_ubam:
 
 
 rule select_ubam:
+    """
+    协调规则：将 uBAM 输入或 FASTQ转换的 uBAM 统一输出到一个 uBAM
+    """
     input:
         source=selected_ubam_source,
     output:
@@ -57,6 +66,9 @@ rule select_ubam:
 
 
 rule collect_quality_yield_metrics:
+    """
+    统计原始数据的QC指标
+    """
     input:
         bam=u_path("{sample}", "{unit}"),
     output:

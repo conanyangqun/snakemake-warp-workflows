@@ -46,7 +46,11 @@ def bqsr_intervals(wildcards: Any, with_unmapped: bool = False) -> List[str]:
 
 if opt("perform_bqsr", True):
     if BQSR_SCATTER:
+        # BQSR分块
         checkpoint create_sequence_grouping:
+            """
+            创建BQSR分组文件
+            """
             input:
                 ref_dict=ref("ref_dict"),
             output:
@@ -60,6 +64,9 @@ if opt("perform_bqsr", True):
                 wrap("utils/create_sequence_grouping/3.9")
 
         rule base_recalibrator:
+            """
+            在分块文件上执行BQSR
+            """
             input:
                 bam=sorted_bam("{sample}"),
                 bai=sorted_index("{sample}"),
@@ -75,6 +82,9 @@ if opt("perform_bqsr", True):
                 wrap("gatk/base_recalibrator/4.3.0.0")
 
         rule gather_bqsr_reports:
+            """
+            合并所有BQSR分块结果
+            """
             input:
                 reports=lambda wildcards: [
                     os.path.join(OUT, "bqsr", wildcards.sample, "group_%s.recal.table" % group)
@@ -88,6 +98,9 @@ if opt("perform_bqsr", True):
                 wrap("gatk/gather_bqsr_reports/4.3.0.0")
 
         rule apply_bqsr:
+            """
+            分块执行BQSR
+            """
             input:
                 bam=sorted_bam("{sample}"),
                 bai=sorted_index("{sample}"),
@@ -105,6 +118,9 @@ if opt("perform_bqsr", True):
                 wrap("gatk/apply_bqsr/4.3.0.0")
 
         rule gather_bqsr_bams:
+            """
+            合并所有BQSR校正后的BAM
+            """
             input:
                 bams=lambda wildcards: [
                     os.path.join(
@@ -124,7 +140,11 @@ if opt("perform_bqsr", True):
                 wrap("picard/gather_bam_files/2.26.10")
 
     else:
+        # BQSR不分块
         rule base_recalibrator:
+            """
+            创建BQSR文件
+            """
             input:
                 bam=sorted_bam("{sample}"),
                 bai=sorted_index("{sample}"),
@@ -140,6 +160,9 @@ if opt("perform_bqsr", True):
                 wrap("gatk/base_recalibrator/4.3.0.0")
 
         rule apply_bqsr:
+            """
+            应用BQSR文件
+            """
             input:
                 bam=sorted_bam("{sample}"),
                 bai=sorted_index("{sample}"),

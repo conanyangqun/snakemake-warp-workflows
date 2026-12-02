@@ -4,6 +4,7 @@ from snakemake.shell import shell
 
 q = shlex.quote
 p = snakemake.params
+# BUG: 在多个样本并行处理时，会有同时写入picard_out的风险
 cmd = f"""
 set -e
 mkdir -p picard_out
