@@ -4,26 +4,27 @@ from snakemake.shell import shell
 
 q = shlex.quote
 p = snakemake.params
-# BUG: 在多个样本并行处理时，会有同时写入picard_out的风险
 cmd = f"""
 set -e
-mkdir -p picard_out
+picard_out=$(mktemp -d picard_out.XXXXXXXX)
+trap 'rm -rf "$picard_out"' EXIT
 java -Xms1000m -Xmx1500m -jar /usr/gitc/picard.jar IntervalListTools \\
   SCATTER_COUNT={p.scatter_count} \\
   SUBDIVISION_MODE=BALANCING_WITHOUT_INTERVAL_SUBDIVISION_WITH_OVERFLOW \\
   UNIQUE=true SORT=true \\
   BREAK_BANDS_AT_MULTIPLES_OF={p.break_bands_at_multiples_of} \\
   INPUT={q(snakemake.input.intervals)} \\
-  OUTPUT=picard_out
-python3 - {q(snakemake.output[0])} <<'PY'
+  OUTPUT="$picard_out"
+python3 - {q(snakemake.output[0])} "$picard_out" <<'PY'
 import glob
 import os
 import shutil
 import sys
 
 outdir = sys.argv[1]
+picard_out = sys.argv[2]
 os.makedirs(outdir, exist_ok=True)
-intervals = sorted(glob.glob("picard_out/*/*.interval_list"))
+intervals = sorted(glob.glob(os.path.join(picard_out, "*", "*.interval_list")))
 if not intervals:
     sys.exit("IntervalListTools produced no interval lists")
 for i, src in enumerate(intervals):
