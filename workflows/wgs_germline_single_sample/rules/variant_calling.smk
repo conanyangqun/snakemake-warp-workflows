@@ -30,8 +30,8 @@ def hc_interval_input(wildcards: Any) -> str:
         IndexError: 分片编号超出 checkpoint 输出文件数量时抛出。
     """
     if HC_SCATTER == 1:
-        return os.path.join(
-            OUT, "intervals", wildcards.sample, "scatter", "interval_1.interval_list"
+        return sample_path(
+            wildcards.sample, "intervals", "scatter", "interval_1.interval_list"
         )
     checkpoint_result = checkpoints.scatter_calling_intervals.get(sample=wildcards.sample)
     pattern = os.path.join(checkpoint_result.output[0], "interval_*.interval_list")
@@ -56,7 +56,7 @@ if HC_SCATTER > 1:
         input:
             intervals=ref("calling_interval_list"),
         output:
-            directory(os.path.join(OUT, "intervals", "{sample}", "scatter")),
+            directory(sample_path("{sample}", "intervals", "scatter")),
         params:
             scatter_count=HC_SCATTER,
             break_bands_at_multiples_of=opt("break_bands_at_multiples_of", 100000),
@@ -70,7 +70,7 @@ else:
         input:
             intervals=ref("calling_interval_list"),
         output:
-            os.path.join(OUT, "intervals", "{sample}", "scatter", "interval_1.interval_list"),
+            sample_path("{sample}", "intervals", "scatter", "interval_1.interval_list"),
         shell:
             "ln -sf {input.intervals:q} {output:q}"
 
@@ -153,7 +153,7 @@ if opt("validate_vcf", True):
             calling_intervals=ref("calling_interval_list"),
             dbsnp=ref("dbsnp_vcf"),
         output:
-            marker=os.path.join(OUT, "qc", "{sample}", "{sample}.validate_variants.passed"),
+            marker=sample_path("{sample}", "qc", "{sample}.validate_variants.passed"),
         params:
             extra_args="--no-overlaps" if REBLOCK else "",
         container:
@@ -173,10 +173,10 @@ rule collect_variant_calling_metrics:
         ref_dict=ref("ref_dict"),
         evaluation_intervals=ref("evaluation_interval_list"),
     output:
-        summary=os.path.join(OUT, "qc", "{sample}", "{sample}.variant_calling_summary_metrics"),
-        detail=os.path.join(OUT, "qc", "{sample}", "{sample}.variant_calling_detail_metrics"),
+        summary=sample_path("{sample}", "qc", "{sample}.variant_calling_summary_metrics"),
+        detail=sample_path("{sample}", "qc", "{sample}.variant_calling_detail_metrics"),
     params:
-        output_prefix=lambda wildcards: os.path.join(OUT, "qc", wildcards.sample, wildcards.sample),
+        output_prefix=lambda wildcards: sample_path(wildcards.sample, "qc", wildcards.sample),
         is_gvcf=True,
     container:
         cont("picard")

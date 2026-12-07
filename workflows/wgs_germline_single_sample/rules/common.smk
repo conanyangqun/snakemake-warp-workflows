@@ -112,6 +112,21 @@ def split_values(value: Optional[Union[str, Sequence[str]]]) -> List[str]:
 
 
 OUT = resolve(config.get("output_dir") or "results", RUNDIR)
+
+
+def sample_path(sample: str, *parts: str) -> str:
+    """返回结果目录下样本专属的子路径（``OUT/<sample>/<parts...>``）。
+
+    Args:
+        sample (str): 样本 ID 或 Snakemake 的 ``{sample}`` 通配符。
+        *parts (str): 样本目录下的后续路径片段。
+
+    Returns:
+        str: 以样本目录开头的绝对路径。
+    """
+    return os.path.join(OUT, str(sample), *parts)
+
+
 SAMPLES_FILE = resolve_fallback(config.get("samples") or "samples.tsv", RUNDIR, WORKFLOW_DIR)
 INPUT_DIR = resolve_fallback(config.get("input_dir") or ".", RUNDIR, WORKFLOW_DIR)
 REF_DIR = resolve_fallback(config.get("reference_dir") or ".", RUNDIR, WORKFLOW_DIR)
@@ -280,7 +295,7 @@ def u_path(sample: str, unit: str) -> str:
     Returns:
         str: uBAM 绝对路径。
     """
-    return os.path.join(OUT, "ubam", sample, "unit_%s.u.bam" % unit)
+    return sample_path(sample, "ubam", "unit_%s.u.bam" % unit)
 
 
 def aln_bam(sample: str, unit: str) -> str:
@@ -293,7 +308,7 @@ def aln_bam(sample: str, unit: str) -> str:
     Returns:
         str: 比对后未排序 BAM 的绝对路径。
     """
-    return os.path.join(OUT, "aligned", sample, "unit_%s.bam" % unit)
+    return sample_path(sample, "aligned", "unit_%s.bam" % unit)
 
 
 def aln_log(sample: str, unit: str) -> str:
@@ -306,7 +321,7 @@ def aln_log(sample: str, unit: str) -> str:
     Returns:
         str: BWA stderr 日志的绝对路径。
     """
-    return os.path.join(OUT, "aligned", sample, "unit_%s.bwa.log" % unit)
+    return sample_path(sample, "aligned", "unit_%s.bwa.log" % unit)
 
 
 def sorted_bam(sample: str) -> str:
@@ -318,7 +333,7 @@ def sorted_bam(sample: str) -> str:
     Returns:
         str: 排序后 BAM 的绝对路径。
     """
-    return os.path.join(OUT, "aligned", sample, sample + ".sorted.bam")
+    return sample_path(sample, "aligned", sample + ".sorted.bam")
 
 
 def sorted_index(sample: str) -> str:
@@ -330,7 +345,7 @@ def sorted_index(sample: str) -> str:
     Returns:
         str: .bai 索引文件的绝对路径。
     """
-    return os.path.join(OUT, "aligned", sample, sample + ".sorted.bai")
+    return sample_path(sample, "aligned", sample + ".sorted.bai")
 
 
 def recal_table(sample: str) -> str:
@@ -342,7 +357,7 @@ def recal_table(sample: str) -> str:
     Returns:
         str: BQSR 校准表文件的绝对路径。
     """
-    return os.path.join(OUT, "bqsr", sample, sample + ".recal.table")
+    return sample_path(sample, "bqsr", sample + ".recal.table")
 
 
 def recal_bam(sample: str) -> str:
@@ -354,7 +369,7 @@ def recal_bam(sample: str) -> str:
     Returns:
         str: 校准后 BAM 的绝对路径。
     """
-    return os.path.join(OUT, "bqsr", sample, sample + ".recalibrated.bam")
+    return sample_path(sample, "bqsr", sample + ".recalibrated.bam")
 
 
 def gather_bam(sample: str) -> str:
@@ -366,7 +381,7 @@ def gather_bam(sample: str) -> str:
     Returns:
         str: 汇总后 BAM 的绝对路径。
     """
-    return os.path.join(OUT, "bam", sample, sample + ".gathered.bam")
+    return sample_path(sample, "bam", sample + ".gathered.bam")
 
 
 def final_bam(sample: str) -> str:
@@ -378,7 +393,7 @@ def final_bam(sample: str) -> str:
     Returns:
         str: 最终 BAM 的绝对路径。
     """
-    return os.path.join(OUT, "bam", sample, sample + ".final.bam")
+    return sample_path(sample, "bam", sample + ".final.bam")
 
 
 def final_index(sample: str) -> str:
@@ -390,7 +405,7 @@ def final_index(sample: str) -> str:
     Returns:
         str: 最终 BAM 索引的绝对路径。
     """
-    return os.path.join(OUT, "bam", sample, sample + ".final.bai")
+    return sample_path(sample, "bam", sample + ".final.bai")
 
 
 def index_of(bam: str) -> str:
@@ -414,7 +429,7 @@ def contamination_file(sample: str) -> str:
     Returns:
         str: 污染率文本文件（单行数值）的绝对路径。
     """
-    return os.path.join(OUT, "qc", sample, sample + ".contamination.txt")
+    return sample_path(sample, "qc", sample + ".contamination.txt")
 
 
 def hc_vcf(sample: str, index: str) -> str:
@@ -427,7 +442,7 @@ def hc_vcf(sample: str, index: str) -> str:
     Returns:
         str: 分片 GVCF 的绝对路径。
     """
-    return os.path.join(OUT, "variants", sample, "scatter", "interval_%s.g.vcf.gz" % index)
+    return sample_path(sample, "variants", "scatter", "interval_%s.g.vcf.gz" % index)
 
 
 def merged_vcf(sample: str) -> str:
@@ -439,7 +454,7 @@ def merged_vcf(sample: str) -> str:
     Returns:
         str: 合并 GVCF 的绝对路径。
     """
-    return os.path.join(OUT, "variants", sample, sample + ".g.vcf.gz")
+    return sample_path(sample, "variants", sample + ".g.vcf.gz")
 
 
 def reblocked_vcf(sample: str) -> str:
@@ -451,7 +466,7 @@ def reblocked_vcf(sample: str) -> str:
     Returns:
         str: 重分块 GVCF 的绝对路径。
     """
-    return os.path.join(OUT, "variants", sample, sample + ".rb.g.vcf.gz")
+    return sample_path(sample, "variants", sample + ".rb.g.vcf.gz")
 
 
 def final_vcf(sample: str) -> str:
@@ -463,7 +478,7 @@ def final_vcf(sample: str) -> str:
     Returns:
         str: 最终 GVCF 的绝对路径。
     """
-    return os.path.join(OUT, "variants", sample, sample + ".final.g.vcf.gz")
+    return sample_path(sample, "variants", sample + ".final.g.vcf.gz")
 
 
 def cram_path(sample: str) -> str:
@@ -475,7 +490,7 @@ def cram_path(sample: str) -> str:
     Returns:
         str: CRAM 文件的绝对路径。
     """
-    return os.path.join(OUT, "cram", sample, sample + ".cram")
+    return sample_path(sample, "cram", sample + ".cram")
 
 
 def final_bam_source(wildcards: Any) -> List[str]:
@@ -563,31 +578,31 @@ def all_outputs() -> List[str]:
             final_bam(sample),
             final_index(sample),
             final_vcf(sample),
-            os.path.join(OUT, "qc", sample, sample + ".wgs_metrics"),
-            os.path.join(OUT, "qc", sample, sample + ".raw_wgs_metrics"),
-            os.path.join(OUT, "qc", sample, sample + ".read_group.alignment_summary_metrics"),
-            os.path.join(OUT, "qc", sample, sample + ".aggregation.alignment_summary_metrics"),
-            os.path.join(OUT, "qc", sample, sample + ".read_group_checksum.md5"),
-            os.path.join(OUT, "qc", sample, sample + ".variant_calling_summary_metrics"),
-            os.path.join(OUT, "qc", sample, sample + ".duplicate_metrics.txt"),
+            sample_path(sample, "qc", sample + ".wgs_metrics"),
+            sample_path(sample, "qc", sample + ".raw_wgs_metrics"),
+            sample_path(sample, "qc", sample + ".read_group.alignment_summary_metrics"),
+            sample_path(sample, "qc", sample + ".aggregation.alignment_summary_metrics"),
+            sample_path(sample, "qc", sample + ".read_group_checksum.md5"),
+            sample_path(sample, "qc", sample + ".variant_calling_summary_metrics"),
+            sample_path(sample, "qc", sample + ".duplicate_metrics.txt"),
         ])
         outputs.extend(
-            os.path.join(OUT, "qc", sample, "unit_%s.quality_yield_metrics.txt" % unit)
+            sample_path(sample, "qc", "unit_%s.quality_yield_metrics.txt" % unit)
             for unit in unit_ids(sample)
         )
         if opt("validate_vcf", True):
             outputs.append(
-                os.path.join(OUT, "qc", sample, sample + ".validate_variants.passed")
+                sample_path(sample, "qc", sample + ".validate_variants.passed")
             )
         if opt("output_cram", True):
             outputs.append(cram_path(sample))
         if opt("output_cram", True) and opt("validate_cram", False):
             outputs.append(
-                os.path.join(OUT, "qc", sample, sample + ".validate_cram_report.txt")
+                sample_path(sample, "qc", sample + ".validate_cram_report.txt")
             )
         if opt("cross_check_fingerprints", False) and ref_optional("haplotype_database_file"):
             outputs.append(
-                os.path.join(OUT, "qc", sample, sample + ".cross_check_fingerprints.txt")
+                sample_path(sample, "qc", sample + ".cross_check_fingerprints.txt")
             )
         if opt("check_contamination", False):
             outputs.append(contamination_file(sample))

@@ -24,6 +24,7 @@ results/<sample>/
 ├── aligned/                 # BWA/MBA、标记重复、排序后的 BAM
 ├── bqsr/                    # 校准表与校准后 BAM（可选 scatter）
 ├── bam/<sample>.final.bam   # 最终比对 BAM
+├── intervals/               # 变异检测用的 interval_list（可选 scatter）
 ├── variants/                # 分片段 GVCF、合并/重分块 GVCF
 ├── cram/                    # 可选 CRAM
 └── qc/                      # 各类 QC 指标

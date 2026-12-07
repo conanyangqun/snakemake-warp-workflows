@@ -54,9 +54,9 @@ if opt("perform_bqsr", True):
             input:
                 ref_dict=ref("ref_dict"),
             output:
-                grouping=os.path.join(OUT, "bqsr", "{sample}", "sequence_grouping.txt"),
-                grouping_with_unmapped=os.path.join(
-                    OUT, "bqsr", "{sample}", "sequence_grouping_with_unmapped.txt"
+                grouping=sample_path("{sample}", "bqsr", "sequence_grouping.txt"),
+                grouping_with_unmapped=sample_path(
+                    "{sample}", "bqsr", "sequence_grouping_with_unmapped.txt"
                 ),
             container:
                 cont("python")
@@ -73,7 +73,7 @@ if opt("perform_bqsr", True):
                 ref_fasta=ref("ref_fasta"),
                 known_sites=known_sites_input,
             output:
-                report=os.path.join(OUT, "bqsr", "{sample}", "group_{g}.recal.table"),
+                report=sample_path("{sample}", "bqsr", "group_{g}.recal.table"),
             params:
                 intervals=lambda wildcards: bqsr_intervals(wildcards),
             container:
@@ -87,7 +87,7 @@ if opt("perform_bqsr", True):
             """
             input:
                 reports=lambda wildcards: [
-                    os.path.join(OUT, "bqsr", wildcards.sample, "group_%s.recal.table" % group)
+                    sample_path(wildcards.sample, "bqsr", "group_%s.recal.table" % group)
                     for group in bqsr_group_ids(wildcards.sample)
                 ],
             output:
@@ -107,9 +107,9 @@ if opt("perform_bqsr", True):
                 ref_fasta=ref("ref_fasta"),
                 recal_table=recal_table("{sample}"),
             output:
-                bam=os.path.join(OUT, "bqsr", "{sample}", "group_{g}.recalibrated.bam"),
-                bai=os.path.join(OUT, "bqsr", "{sample}", "group_{g}.recalibrated.bai"),
-                md5=os.path.join(OUT, "bqsr", "{sample}", "group_{g}.recalibrated.bam.md5"),
+                bam=sample_path("{sample}", "bqsr", "group_{g}.recalibrated.bam"),
+                bai=sample_path("{sample}", "bqsr", "group_{g}.recalibrated.bai"),
+                md5=sample_path("{sample}", "bqsr", "group_{g}.recalibrated.bam.md5"),
             params:
                 intervals=lambda wildcards: bqsr_intervals(wildcards, with_unmapped=True),
             container:
@@ -123,8 +123,8 @@ if opt("perform_bqsr", True):
             """
             input:
                 bams=lambda wildcards: [
-                    os.path.join(
-                        OUT, "bqsr", wildcards.sample, "group_%s.recalibrated.bam" % group
+                    sample_path(
+                        wildcards.sample, "bqsr", "group_%s.recalibrated.bam" % group
                     )
                     for group in bqsr_group_ids(wildcards.sample)
                 ],

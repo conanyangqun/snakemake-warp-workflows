@@ -32,17 +32,17 @@ rule collect_unsorted_readgroup_metrics:
     input:
         bam=aln_bam("{sample}", "{unit}"),
     output:
-        os.path.join(OUT, "qc", "{sample}", "unit_{unit}.unsorted.base_distribution_by_cycle.pdf"),
-        os.path.join(OUT, "qc", "{sample}", "unit_{unit}.unsorted.base_distribution_by_cycle_metrics"),
-        os.path.join(OUT, "qc", "{sample}", "unit_{unit}.unsorted.insert_size_histogram.pdf"),
-        os.path.join(OUT, "qc", "{sample}", "unit_{unit}.unsorted.insert_size_metrics"),
-        os.path.join(OUT, "qc", "{sample}", "unit_{unit}.unsorted.quality_by_cycle.pdf"),
-        os.path.join(OUT, "qc", "{sample}", "unit_{unit}.unsorted.quality_by_cycle_metrics"),
-        os.path.join(OUT, "qc", "{sample}", "unit_{unit}.unsorted.quality_distribution.pdf"),
-        os.path.join(OUT, "qc", "{sample}", "unit_{unit}.unsorted.quality_distribution_metrics"),
+        sample_path("{sample}", "qc", "unit_{unit}.unsorted.base_distribution_by_cycle.pdf"),
+        sample_path("{sample}", "qc", "unit_{unit}.unsorted.base_distribution_by_cycle_metrics"),
+        sample_path("{sample}", "qc", "unit_{unit}.unsorted.insert_size_histogram.pdf"),
+        sample_path("{sample}", "qc", "unit_{unit}.unsorted.insert_size_metrics"),
+        sample_path("{sample}", "qc", "unit_{unit}.unsorted.quality_by_cycle.pdf"),
+        sample_path("{sample}", "qc", "unit_{unit}.unsorted.quality_by_cycle_metrics"),
+        sample_path("{sample}", "qc", "unit_{unit}.unsorted.quality_distribution.pdf"),
+        sample_path("{sample}", "qc", "unit_{unit}.unsorted.quality_distribution_metrics"),
     params:
-        output_prefix=lambda wildcards: os.path.join(
-            OUT, "qc", wildcards.sample, "unit_%s.unsorted" % wildcards.unit
+        output_prefix=lambda wildcards: sample_path(
+            wildcards.sample, "qc", "unit_%s.unsorted" % wildcards.unit
         ),
         programs=[
             "CollectBaseDistributionByCycle",
@@ -68,8 +68,8 @@ rule mark_duplicates:
             aln_bam(wildcards.sample, unit) for unit in unit_ids(wildcards.sample)
         ],
     output:
-        bam=os.path.join(OUT, "aligned", "{sample}", "{sample}.duplicates_marked.bam"),
-        metrics=os.path.join(OUT, "qc", "{sample}", "{sample}.duplicate_metrics.txt"),
+        bam=sample_path("{sample}", "aligned", "{sample}.duplicates_marked.bam"),
+        metrics=sample_path("{sample}", "qc", "{sample}.duplicate_metrics.txt"),
     params:
         compression_level=opt("compression_level", 2),
     container:
@@ -83,7 +83,7 @@ rule sort_sam:
     排序 BAM
     """
     input:
-        bam=os.path.join(OUT, "aligned", "{sample}", "{sample}.duplicates_marked.bam"),
+        bam=sample_path("{sample}", "aligned", "{sample}.duplicates_marked.bam"),
     output:
         bam=sorted_bam("{sample}"),
         bai=sorted_index("{sample}"),

@@ -25,9 +25,9 @@ if opt("output_cram", True) and opt("validate_cram", False):
         input:
             bam=cram_path("{sample}"),
             ref_fasta=ref("ref_fasta"),
-            previous_metrics=os.path.join(OUT, "qc", "{sample}", "{sample}.duplicate_metrics.txt"),
+            previous_metrics=sample_path("{sample}", "qc", "{sample}.duplicate_metrics.txt"),
         output:
-            report=os.path.join(OUT, "qc", "{sample}", "{sample}.validate_cram_report.txt"),
+            report=sample_path("{sample}", "qc", "{sample}.validate_cram_report.txt"),
         container:
             cont("picard")
         wrapper:

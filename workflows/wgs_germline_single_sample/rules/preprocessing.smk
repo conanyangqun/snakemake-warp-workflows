@@ -15,8 +15,8 @@ def selected_ubam_source(wildcards: Any) -> str:
     """
     spec = unit_spec(wildcards)
     directory = "imported" if spec["type"] == "ubam" else "from_fastq"
-    return os.path.join(
-        OUT, "ubam", directory, wildcards.sample, "unit_%s.u.bam" % wildcards.unit
+    return sample_path(
+        wildcards.sample, "ubam", directory, "unit_%s.u.bam" % wildcards.unit
     )
 
 
@@ -27,7 +27,7 @@ rule import_ubam:
     input:
         source=lambda wildcards: unit_spec(wildcards)["path"],
     output:
-        ubam=os.path.join(OUT, "ubam", "imported", "{sample}", "unit_{unit}.u.bam"),
+        ubam=sample_path("{sample}", "ubam", "imported", "unit_{unit}.u.bam"),
     shell:
         "ln -sf {input.source:q} {output.ubam:q}"
 
@@ -40,7 +40,7 @@ rule fastq_to_ubam:
         fq1=lambda wildcards: unit_spec(wildcards)["fq1"],
         fq2=lambda wildcards: unit_spec(wildcards)["fq2"] or [],
     output:
-        ubam=os.path.join(OUT, "ubam", "from_fastq", "{sample}", "unit_{unit}.u.bam"),
+        ubam=sample_path("{sample}", "ubam", "from_fastq", "unit_{unit}.u.bam"),
     params:
         sample=lambda wildcards: unit_spec(wildcards)["sample_name"],
         library=lambda wildcards: unit_spec(wildcards)["library"],
@@ -72,7 +72,7 @@ rule collect_quality_yield_metrics:
     input:
         bam=u_path("{sample}", "{unit}"),
     output:
-        metrics=os.path.join(OUT, "qc", "{sample}", "unit_{unit}.quality_yield_metrics.txt"),
+        metrics=sample_path("{sample}", "qc", "unit_{unit}.quality_yield_metrics.txt"),
     container:
         cont("picard")
     wrapper:
