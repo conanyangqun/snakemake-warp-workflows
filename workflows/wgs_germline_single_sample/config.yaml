@@ -36,11 +36,11 @@ options:
   perform_bqsr: true
   bqsr_scatter: true
   check_contamination: true
+  alignment_threads: 8
   cross_check_fingerprints: true
   unmap_contaminant_reads: true
   allow_empty_ref_alt: false
   compression_level: 2
-  alignment_threads: 8
   read_length: 250
   haplotype_scatter_count: 10
   break_bands_at_multiples_of: 100000

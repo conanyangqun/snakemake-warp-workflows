@@ -21,26 +21,28 @@ references:
   calling_interval_list: "calling.interval_list"
   evaluation_interval_list: "evaluation.interval_list"
   wgs_coverage_interval_list: "coverage.interval_list"
-  haplotype_database_file: ""
-  contamination_sites_ud: ""
-  contamination_sites_bed: ""
-  contamination_sites_mu: ""
+  haplotype_database_file: "haplotype_database.txt"
+  contamination_sites_ud: "contamination.UD"
+  contamination_sites_bed: "contamination.bed"
+  contamination_sites_mu: "contamination.mu"
 
 options:
   perform_bqsr: true
-  check_contamination: false
-  cross_check_fingerprints: false
+  bqsr_scatter: true
+  check_contamination: true
+  alignment_threads: 8
+  cross_check_fingerprints: true
   unmap_contaminant_reads: true
   allow_empty_ref_alt: true
   compression_level: 2
-  alignment_threads: 8
   read_length: 250
-  bqsr_scatter: false
-  haplotype_scatter_count: 1
+  haplotype_scatter_count: 10
   break_bands_at_multiples_of: 100000
+  make_gvcf: true
+  make_bamout: false
   reblock: false
   output_cram: true
-  validate_cram: false
+  validate_cram: true
   validate_vcf: true
   collect_gc_bias_metrics: true
 
