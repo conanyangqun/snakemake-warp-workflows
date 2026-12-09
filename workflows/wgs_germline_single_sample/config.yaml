@@ -1,45 +1,54 @@
 samples: ""
 input_dir: ""
 output_dir: "results"
-reference_dir: ""
+reference_dir: "gs://gcp-public-data--broad-references/hg38/v0/"
+container_dir: ""
 
 references:
-  ref_fasta: "ref/Homo_sapiens_assembly38.fasta"
-  ref_fasta_index: "ref/Homo_sapiens_assembly38.fasta.fai"
-  ref_dict: "ref/Homo_sapiens_assembly38.dict"
-  ref_alt: "ref/Homo_sapiens_assembly38.alt"
-  ref_amb: "ref/Homo_sapiens_assembly38.fasta.amb"
-  ref_ann: "ref/Homo_sapiens_assembly38.fasta.ann"
-  ref_bwt: "ref/Homo_sapiens_assembly38.fasta.bwt"
-  ref_pac: "ref/Homo_sapiens_assembly38.fasta.pac"
-  ref_sa: "ref/Homo_sapiens_assembly38.fasta.sa"
-  dbsnp_vcf: "ref/Homo_sapiens_assembly38.dbsnp138.vcf.gz"
-  dbsnp_vcf_index: "ref/Homo_sapiens_assembly38.dbsnp138.vcf.gz.tbi"
-  known_indels_vcfs: []
-  known_indels_indices: []
-  calling_interval_list: "ref/wgs_calling_regions.hg38.interval_list"
-  evaluation_interval_list: "ref/wgs_evaluation_regions.hg38.interval_list"
-  wgs_coverage_interval_list: "ref/wgs_coverage_regions.hg38.interval_list"
-  haplotype_database_file: ""
-  contamination_sites_ud: ""
-  contamination_sites_bed: ""
-  contamination_sites_mu: ""
+  ref_fasta: "Homo_sapiens_assembly38.fasta"
+  ref_fasta_index: "Homo_sapiens_assembly38.fasta.fai"
+  ref_dict: "Homo_sapiens_assembly38.dict"
+  ref_alt: "Homo_sapiens_assembly38.alt"
+  ref_amb: "Homo_sapiens_assembly38.fasta.amb"
+  ref_ann: "Homo_sapiens_assembly38.fasta.ann"
+  ref_bwt: "Homo_sapiens_assembly38.fasta.bwt"
+  ref_pac: "Homo_sapiens_assembly38.fasta.pac"
+  ref_sa: "Homo_sapiens_assembly38.fasta.sa"
+  dbsnp_vcf: "Homo_sapiens_assembly38.dbsnp138.vcf.gz"
+  dbsnp_vcf_index: "Homo_sapiens_assembly38.dbsnp138.vcf.gz.tbi"
+  known_indels_vcfs: [
+    "Mills_and_1000G_gold_standard.indels.hg38.vcf.gz",
+    "Homo_sapiens_assembly38.known_indels.vcf.gz",
+  ]
+  known_indels_indices: [
+    "Mills_and_1000G_gold_standard.indels.hg38.vcf.gz.tbi",
+    "Homo_sapiens_assembly38.known_indels.vcf.gz.tbi",
+  ]
+  calling_interval_list: "wgs_calling_regions.hg38.interval_list"
+  evaluation_interval_list: "wgs_evaluation_regions.hg38.interval_list"
+  wgs_coverage_interval_list: "wgs_coverage_regions.hg38.interval_list"
+  haplotype_database_file: "Homo_sapiens_assembly38.haplotype_database.txt"
+  contamination_sites_ud: "contamination-resources/1000g/1000g.phase3.100k.b38.vcf.gz.dat.UD"
+  contamination_sites_bed: "contamination-resources/1000g/1000g.phase3.100k.b38.vcf.gz.dat.bed"
+  contamination_sites_mu: "contamination-resources/1000g/1000g.phase3.100k.b38.vcf.gz.dat.mu"
 
 options:
   perform_bqsr: true
-  check_contamination: false
-  cross_check_fingerprints: false
+  bqsr_scatter: true
+  check_contamination: true
+  cross_check_fingerprints: true
   unmap_contaminant_reads: true
   allow_empty_ref_alt: false
   compression_level: 2
   alignment_threads: 8
   read_length: 250
-  bqsr_scatter: false
-  haplotype_scatter_count: 1
+  haplotype_scatter_count: 10
   break_bands_at_multiples_of: 100000
+  make_gvcf: true
+  make_bamout: false
   reblock: false
   output_cram: true
-  validate_cram: false
+  validate_cram: true
   validate_vcf: true
   collect_gc_bias_metrics: true
 

@@ -2,6 +2,7 @@ samples: "test/samples.tsv"
 input_dir: "test/data"
 output_dir: "test_results"
 reference_dir: "test/dummy"
+container_dir: ""
 
 references:
   ref_fasta: "ref.fasta"

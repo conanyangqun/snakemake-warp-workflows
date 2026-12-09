@@ -4,9 +4,8 @@ if opt("cross_check_fingerprints", False) and ref_optional("haplotype_database_f
         交叉验证指纹
         """
         input:
-            bams=lambda wildcards: [
-                aln_bam(wildcards.sample, unit) for unit in unit_ids(wildcards.sample)
-            ],
+            bams = [sorted_bam("{sample}")],
+            bais = [sorted_index("{sample}")],
             haplotype_database=ref("haplotype_database_file"),
         output:
             metrics=sample_path("{sample}", "qc", "{sample}.cross_check_fingerprints.txt"),
@@ -112,6 +111,7 @@ rule collect_aggregation_metrics:
     wrapper:
         wrap("picard/collect_multiple_metrics/2.26.10")
 
+# 若提供样本的指纹VCF文件，考虑校验指纹
 
 rule calculate_read_group_checksum:
     """

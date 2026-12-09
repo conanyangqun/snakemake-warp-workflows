@@ -17,7 +17,7 @@ if opt("output_cram", True):
             wrap("samtools/bam_to_cram/1.11")
 
 
-if opt("output_cram", True) and opt("validate_cram", False):
+if opt("output_cram", True) and opt("validate_cram", True):
     rule validate_cram:
         """
         验证CRAM文件
@@ -25,9 +25,13 @@ if opt("output_cram", True) and opt("validate_cram", False):
         input:
             bam=cram_path("{sample}"),
             ref_fasta=ref("ref_fasta"),
-            previous_metrics=sample_path("{sample}", "qc", "{sample}.duplicate_metrics.txt"),
+            duplication_metrics_file=sample_path("{sample}", "qc", "{sample}.duplicate_metrics.txt"),
+            chimerism_metrics_file=sample_path("{sample}", "qc", "{sample}.aggregation.alignment_summary_metrics"),
         output:
             report=sample_path("{sample}", "qc", "{sample}.validate_cram_report.txt"),
+        params:
+            max_duplication_rate=0.30,
+            max_chimerism_rate=0.15,
         container:
             cont("picard")
         wrapper:

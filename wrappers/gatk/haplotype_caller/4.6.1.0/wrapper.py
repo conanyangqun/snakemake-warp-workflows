@@ -3,6 +3,8 @@ import shlex
 from snakemake.shell import shell
 
 q = shlex.quote
+make_gvcf = snakemake.params.make_gvcf
+make_bamout = snakemake.params.make_bamout
 args = [
     "gatk", "--java-options", "-Xms6000m -Xmx8000m -XX:GCTimeLimit=50 -XX:GCHeapFreeLimit=10",
     "HaplotypeCaller",
@@ -13,9 +15,14 @@ args = [
     "-contamination", str(snakemake.params.contamination),
     "-G", "StandardAnnotation",
     "-G", "StandardHCAnnotation",
-    "-G", "AS_StandardAnnotation",
 ]
+if make_gvcf:
+    args += ["-G", "AS_StandardAnnotation"]
 for qb in (10, 20, 30, 40, 50, 60, 70, 80, 90):
     args += ["-GQB", str(qb)]
-args += ["-ERC", "GVCF"]
-shell(" ".join(args))
+if make_gvcf:
+    args += ["-ERC", "GVCF"]
+if make_bamout:
+    args += ["-bamout", q(snakemake.output.bamout)]
+cmd = " ".join(args) + "\ntouch " + q(snakemake.output.bamout)
+shell(cmd)

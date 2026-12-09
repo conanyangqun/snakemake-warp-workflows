@@ -1,3 +1,4 @@
+import shlex
 from typing import Any, List
 
 
@@ -39,15 +40,30 @@ def hc_interval_input(wildcards: Any) -> str:
 
 
 def hc_vcfs_input(wildcards: Any) -> List[str]:
-    """返回样本所有变异检测分片的 GVCF 路径列表。
+    """返回样本所有变异检测分片的 (g)VCF 路径列表。
 
     Args:
         wildcards (Any): Snakemake wildcards 对象，需包含 ``sample``。
 
     Returns:
-        List[str]: 按分片编号排序的 GVCF 绝对路径列表，供 MergeVCFs 汇总。
+        List[str]: 按分片编号排序的 (g)VCF 绝对路径列表，供 MergeVCFs 汇总。
     """
     return [hc_vcf(wildcards.sample, index) for index in hc_interval_indexes(wildcards.sample)]
+
+
+def hc_bamouts_input(wildcards: Any) -> List[str]:
+    """返回样本所有变异检测分片排序后的 bamout 路径列表。
+
+    Args:
+        wildcards (Any): Snakemake wildcards 对象，需包含 ``sample``。
+
+    Returns:
+        List[str]: 按分片编号排序的已排序 bamout 绝对路径列表，供 MergeBamouts 合并。
+    """
+    return [
+        hc_sorted_bamout(wildcards.sample, index)
+        for index in hc_interval_indexes(wildcards.sample)
+    ]
 
 
 if HC_SCATTER > 1:
@@ -87,8 +103,11 @@ rule haplotype_caller:
     output:
         vcf=hc_vcf("{sample}", "{i}"),
         index=hc_vcf("{sample}", "{i}") + ".tbi",
+        bamout=hc_bamout("{sample}", "{i}"),
     params:
         contamination=contamination_value, # 来自于污染检测
+        make_gvcf=MAKE_GVCF,
+        make_bamout=MAKE_BAMOUT,
     container:
         cont("gatk")
     wrapper:
@@ -97,7 +116,7 @@ rule haplotype_caller:
 
 rule merge_vcfs:
     """
-    合并所有的GVCFs
+    合并所有的 (g)VCFs
     """
     input:
         vcfs=hc_vcfs_input,
@@ -109,8 +128,48 @@ rule merge_vcfs:
     wrapper:
         wrap("picard/merge_vcfs/2.26.10")
 
-# 是否执行GVCF的reblock
-if REBLOCK:
+
+if MAKE_BAMOUT:
+    rule sort_bamout:
+        """
+        对单个分片的 bamout 按坐标排序并建立索引
+        """
+        input:
+            bam=hc_bamout("{sample}", "{i}"),
+        output:
+            bam=hc_sorted_bamout("{sample}", "{i}"),
+            bai=hc_sorted_bamout_index("{sample}", "{i}"),
+            md5=hc_sorted_bamout("{sample}", "{i}") + ".md5",
+        params:
+            compression_level=opt("compression_level", 2),
+        container:
+            cont("picard")
+        wrapper:
+            wrap("picard/sort_sam/2.26.10")
+
+    rule merge_bamouts:
+        """
+        合并各分片的 bamout，并建立索引
+        """
+        input:
+            bams=hc_bamouts_input,
+        output:
+            bam=final_bamout("{sample}"),
+            bai=final_bamout_index("{sample}"),
+        params:
+            bams=lambda wildcards, input: " ".join(shlex.quote(path) for path in input.bams),
+        container:
+            cont("samtools")
+        shell:
+            """
+            set -e
+            samtools merge -f {output.bam:q} {params.bams}
+            samtools index {output.bam:q}
+            mv {output.bam:q}.bai {output.bai:q}
+            """
+
+# 仅当输出 GVCF 且开启 reblock 时执行
+if MAKE_GVCF and REBLOCK:
     rule reblock_gvcf:
         """
         对GCVF进行reblocking
@@ -130,7 +189,7 @@ if REBLOCK:
 
 rule select_final_vcf:
     """
-    选择最终的GVCF文件（reblock 或 未reblock）
+    选择最终的 (g)VCF 文件（reblock 或 未reblock）
     """
     input:
         final_vcf_source,
@@ -155,6 +214,7 @@ if opt("validate_vcf", True):
         output:
             marker=sample_path("{sample}", "qc", "{sample}.validate_variants.passed"),
         params:
+            is_gvcf=MAKE_GVCF,
             extra_args="--no-overlaps" if REBLOCK else "",
         container:
             cont("gatk")
@@ -177,7 +237,7 @@ rule collect_variant_calling_metrics:
         detail=sample_path("{sample}", "qc", "{sample}.variant_calling_detail_metrics"),
     params:
         output_prefix=lambda wildcards: sample_path(wildcards.sample, "qc", wildcards.sample),
-        is_gvcf=True,
+        is_gvcf=MAKE_GVCF,
     container:
         cont("picard")
     wrapper:

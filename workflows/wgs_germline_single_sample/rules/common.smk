@@ -1,3 +1,4 @@
+import re
 from typing import Any, Dict, List, Optional, Sequence, Union
 
 WRAPPER_ROOT = os.path.abspath(os.path.join(WORKFLOW_DIR, "..", "..", "wrappers"))
@@ -19,6 +20,9 @@ def wrap(path: str) -> str:
 def cont(key: str) -> str:
     """按配置键返回对应的容器镜像地址。
 
+    配置 ``container_dir`` 后，相对本地镜像路径会基于该目录解析；``docker://``
+    等 URI 和绝对路径保持原样。
+
     Args:
         key (str): ``config.yaml`` 中 ``containers`` 下的键名。
 
@@ -28,7 +32,11 @@ def cont(key: str) -> str:
     Raises:
         KeyError: 配置中不存在该容器键时抛出。
     """
-    return config["containers"][key]
+    value = str(config["containers"][key])
+    is_uri = re.match(r"^[A-Za-z][A-Za-z0-9+.-]*://", value) is not None
+    if not CONTAINER_DIR or is_uri or os.path.isabs(value):
+        return value
+    return resolve(value, CONTAINER_DIR)
 
 
 def opt(key: str, default: Any = None) -> Any:
@@ -130,6 +138,7 @@ def sample_path(sample: str, *parts: str) -> str:
 SAMPLES_FILE = resolve_fallback(config.get("samples") or "samples.tsv", RUNDIR, WORKFLOW_DIR)
 INPUT_DIR = resolve_fallback(config.get("input_dir") or ".", RUNDIR, WORKFLOW_DIR)
 REF_DIR = resolve_fallback(config.get("reference_dir") or ".", RUNDIR, WORKFLOW_DIR)
+CONTAINER_DIR = resolve_fallback(config.get("container_dir"), RUNDIR, WORKFLOW_DIR)
 
 
 def read_samples(path: str) -> Dict[str, Dict[str, List[Dict[str, Any]]]]:
@@ -197,12 +206,33 @@ def read_samples(path: str) -> Dict[str, Dict[str, List[Dict[str, Any]]]]:
         raise ValueError("no samples found in " + path)
     return samples
 
+def flag(key: str, default: bool = False) -> bool:
+    """把配置值解析为布尔值，兼容命令行传入的字符串形式。
+
+    Args:
+        key (str): ``config.yaml`` 中 ``options`` 下的键名。
+        default (bool): 键不存在时使用的默认值。
+
+    Returns:
+        bool: 配置开关是否开启。
+    """
+    value = opt(key, default)
+    if isinstance(value, bool):
+        return value
+    return str(value).strip().lower() in {"1", "true", "yes", "y", "on"}
+
 
 SAMPLES = read_samples(SAMPLES_FILE)
 SAMPLE_IDS = sorted(SAMPLES)
 HC_SCATTER = int(opt("haplotype_scatter_count", 1))
-BQSR_SCATTER = bool(opt("bqsr_scatter", False))
-REBLOCK = bool(opt("reblock", False))
+BQSR_SCATTER = flag("bqsr_scatter", False)
+MAKE_GVCF = flag("make_gvcf", True)
+MAKE_BAMOUT = flag("make_bamout", False)
+REBLOCK = MAKE_GVCF and flag("reblock", False) # make_gvcf = True && reblock = True 才生效
+
+def vcf_suffix() -> str:
+    """返回当前模式使用的 (g)VCF 文件后缀。"""
+    return ".g.vcf.gz" if MAKE_GVCF else ".vcf.gz"
 
 
 def ref(key: str) -> Optional[str]:
@@ -433,28 +463,30 @@ def contamination_file(sample: str) -> str:
 
 
 def hc_vcf(sample: str, index: str) -> str:
-    """返回单个变异检测分片的 GVCF 路径。
+    """返回单个变异检测分片的 (g)VCF 路径。
 
     Args:
         sample (str): 样本 ID。
         index (str): 分片编号，从 ``1`` 开始。
 
     Returns:
-        str: 分片 GVCF 的绝对路径。
+        str: 分片 (g)VCF 的绝对路径。
     """
-    return sample_path(sample, "variants", "scatter", "interval_%s.g.vcf.gz" % index)
+    return sample_path(
+        sample, "variants", "scatter", "interval_%s%s" % (index, vcf_suffix())
+    )
 
 
 def merged_vcf(sample: str) -> str:
-    """返回样本合并后的 GVCF 路径。
+    """返回样本合并后的 (g)VCF 路径。
 
     Args:
         sample (str): 样本 ID。
 
     Returns:
-        str: 合并 GVCF 的绝对路径。
+        str: 合并 (g)VCF 的绝对路径。
     """
-    return sample_path(sample, "variants", sample + ".g.vcf.gz")
+    return sample_path(sample, "variants", sample + vcf_suffix())
 
 
 def reblocked_vcf(sample: str) -> str:
@@ -466,19 +498,86 @@ def reblocked_vcf(sample: str) -> str:
     Returns:
         str: 重分块 GVCF 的绝对路径。
     """
-    return sample_path(sample, "variants", sample + ".rb.g.vcf.gz")
+    return sample_path(sample, "variants", sample + ".rb" + vcf_suffix())
 
 
 def final_vcf(sample: str) -> str:
-    """返回样本最终 GVCF 的统一路径。
+    """返回样本最终 (g)VCF 的统一路径。
 
     Args:
         sample (str): 样本 ID。
 
     Returns:
-        str: 最终 GVCF 的绝对路径。
+        str: 最终 (g)VCF 的绝对路径。
     """
-    return sample_path(sample, "variants", sample + ".final.g.vcf.gz")
+    return sample_path(sample, "variants", sample + ".final" + vcf_suffix())
+
+
+def hc_bamout(sample: str, index: str) -> str:
+    """返回单个变异检测分片的原始 bamout 路径。
+
+    Args:
+        sample (str): 样本 ID。
+        index (str): 分片编号，从 ``1`` 开始。
+
+    Returns:
+        str: 分片原始 bamout 的绝对路径。
+    """
+    return sample_path(sample, "variants", "scatter", "interval_%s.bamout.bam" % index)
+
+
+def hc_sorted_bamout(sample: str, index: str) -> str:
+    """返回单个变异检测分片排序后的 bamout 路径。
+
+    Args:
+        sample (str): 样本 ID。
+        index (str): 分片编号，从 ``1`` 开始。
+
+    Returns:
+        str: 排序后分片 bamout 的绝对路径。
+    """
+    return sample_path(
+        sample, "variants", "scatter", "interval_%s.bamout.sorted.bam" % index
+    )
+
+
+def hc_sorted_bamout_index(sample: str, index: str) -> str:
+    """返回单个变异检测分片排序后 bamout 的索引路径。
+
+    Args:
+        sample (str): 样本 ID。
+        index (str): 分片编号，从 ``1`` 开始。
+
+    Returns:
+        str: 排序后分片 bamout 索引的绝对路径。
+    """
+    return sample_path(
+        sample, "variants", "scatter", "interval_%s.bamout.sorted.bai" % index
+    )
+
+
+def final_bamout(sample: str) -> str:
+    """返回样本合并后的 bamout 路径。
+
+    Args:
+        sample (str): 样本 ID。
+
+    Returns:
+        str: 合并 bamout 的绝对路径。
+    """
+    return sample_path(sample, "variants", sample + ".bamout.bam")
+
+
+def final_bamout_index(sample: str) -> str:
+    """返回样本合并后 bamout 的索引路径。
+
+    Args:
+        sample (str): 样本 ID。
+
+    Returns:
+        str: 合并 bamout 索引的绝对路径。
+    """
+    return sample_path(sample, "variants", sample + ".bamout.bai")
 
 
 def cram_path(sample: str) -> str:
@@ -513,13 +612,13 @@ def final_bam_source(wildcards: Any) -> List[str]:
 
 
 def final_vcf_source(wildcards: Any) -> List[str]:
-    """根据重分块配置返回最终 GVCF 及其索引的来源文件。
+    """根据重分块配置返回最终 (g)VCF 及其索引的来源文件。
 
     Args:
         wildcards (Any): Snakemake wildcards 对象，需包含 ``sample``。
 
     Returns:
-        List[str]: 依次含最终 GVCF 与其索引路径的列表；
+        List[str]: 依次含最终 (g)VCF 与其索引路径的列表；
         来源由 ``reblock`` 配置决定。
     """
     if REBLOCK:
@@ -570,7 +669,7 @@ def all_outputs() -> List[str]:
         无参数。
 
     Returns:
-        List[str]: 所有样本的最终 BAM、GVCF、QC 指标及按配置开启的可选输出路径列表。
+        List[str]: 所有样本的最终 BAM、(g)VCF、QC 指标及按配置开启的可选输出路径列表。
     """
     outputs: List[str] = []
     for sample in SAMPLE_IDS:
@@ -590,6 +689,8 @@ def all_outputs() -> List[str]:
             sample_path(sample, "qc", "unit_%s.quality_yield_metrics.txt" % unit)
             for unit in unit_ids(sample)
         )
+        if MAKE_BAMOUT:
+            outputs.extend([final_bamout(sample), final_bamout_index(sample)])
         if opt("validate_vcf", True):
             outputs.append(
                 sample_path(sample, "qc", sample + ".validate_variants.passed")

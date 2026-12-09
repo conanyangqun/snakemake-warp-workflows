@@ -8,10 +8,11 @@ args = [
     "-V", q(snakemake.input.vcf),
     "-R", q(snakemake.input.ref_fasta),
     "-L", q(snakemake.input.calling_intervals),
-    "-gvcf",
     "--validation-type-to-exclude", "ALLELES",
     "--dbsnp", q(snakemake.input.dbsnp),
 ]
+if getattr(snakemake.params, "is_gvcf", True):
+    args.append("-gvcf")
 if snakemake.params.extra_args:
     args.append(snakemake.params.extra_args)
 cmd = " ".join(args) + "\ntouch " + q(snakemake.output[0])

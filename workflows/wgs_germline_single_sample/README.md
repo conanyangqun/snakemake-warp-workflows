@@ -68,7 +68,8 @@ results/<sample>/
 - `reference_dir`：参考文件/资源的基准目录；相对路径先按运行工作目录解析，找不到时回退到流程目录。
 - `references.*`：参考基因组、BWA 索引、dbSNP、known indels、calling/evaluation/coverage interval list 等。
 - `options.*`：流程开关，例如 `perform_bqsr`、`reblock`、`output_cram`、`validate_vcf`、`check_contamination`、`cross_check_fingerprints`。
-- `containers.*`：Singularity 使用的镜像 URI。
+- `container_dir`：容器镜像的公共基准目录；仅在 `containers.*` 为相对本地路径时生效，`docker://` 等 URI 和绝对路径保持原样。
+- `containers.*`：Singularity 使用的镜像 URI 或本地 `.sif` 路径。
 
 ## 镜像准备
 
@@ -80,11 +81,13 @@ singularity pull images/picard-cloud_2.26.10.sif docker://us.gcr.io/broad-gotc-p
 # 其余镜像同理，见 container_images.tsv
 ```
 
-拉取后把 `config.yaml` 中对应的 `containers.<key>` 改为本地 `.sif` 绝对路径即可，例如：
+拉取后可以把 `container_dir` 设为镜像目录，并在 `containers.<key>` 中只写相对文件名；也可以继续写绝对路径，例如：
 
 ```yaml
+container_dir: "/data/images"
+
 containers:
-  picard: "/data/images/picard-cloud_2.26.10.sif"
+  picard: "picard-cloud_2.26.10.sif"
 ```
 
 不改写配置也可以直接使用 `docker://...` URI，由 Singularity 在首次运行时自行拉取（需要联网）。
