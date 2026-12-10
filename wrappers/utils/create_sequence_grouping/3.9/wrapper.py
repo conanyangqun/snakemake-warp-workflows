@@ -12,7 +12,7 @@ sequences = []
 with open(ref_dict) as handle:
     for line in handle:
         if line.startswith("@SQ"):
-            fields = line.rstrip("\n").split("\t")
+            fields = line.rstrip("\\n").split("\\t")
             sequences.append((fields[1].split("SN:", 1)[1], int(fields[2].split("LN:", 1)[1])))
 longest = max(length for _, length in sequences)
 protection = ":1+"
@@ -29,9 +29,9 @@ for name, length in sequences[1:]:
         size = length
 rows.append(row)
 with open(grouping_out, "w") as handle:
-    handle.write("\n".join("\t".join(r) for r in rows) + "\n")
+    handle.write("\\n".join("\\t".join(r) for r in rows) + "\\n")
 with open(unmapped_out, "w") as handle:
-    handle.write("\n".join("\t".join(r) for r in rows + [["unmapped"]]) + "\n")
+    handle.write("\\n".join("\\t".join(r) for r in rows + [["unmapped"]]) + "\\n")
 PY
 """
 shell(cmd)
