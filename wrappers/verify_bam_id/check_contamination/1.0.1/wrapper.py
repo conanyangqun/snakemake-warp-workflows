@@ -5,17 +5,21 @@ from snakemake.shell import shell
 q = shlex.quote
 p = snakemake.params
 disable = "--DisableSanityCheck" if p.disable_sanity_check else ""
+
 cmd = f"""
 set -e
 /usr/gitc/VerifyBamID \\
-  --Verbose --NumPC 4 \\
+  --Verbose \\
+  --NumPC 4 \\
   --Output {q(p.output_prefix)} \\
   --BamFile {q(snakemake.input.bam)} \\
   --Reference {q(snakemake.input.ref_fasta)} \\
   --UDPath {q(snakemake.input.ud)} \\
   --MeanPath {q(snakemake.input.mu)} \\
   --BedPath {q(snakemake.input.bed)} \\
-  {disable} 1>/dev/null
+  {disable} \\
+  1>/dev/null
+
 python3 - {q(p.output_prefix + ".selfSM")} {q(snakemake.output.contamination)} {p.contamination_underestimation_factor} <<'PY'
 import csv
 import sys

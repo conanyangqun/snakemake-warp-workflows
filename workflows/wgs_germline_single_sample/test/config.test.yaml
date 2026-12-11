@@ -47,11 +47,12 @@ options:
   collect_gc_bias_metrics: true
 
 containers:
-  picard: "docker://us.gcr.io/broad-gotc-prod/picard-cloud:2.26.10"
-  bwa: "docker://us.gcr.io/broad-gotc-prod/samtools-picard-bwa:1.0.2-0.7.15-2.26.10-1643840748"
+  picard: "docker://conanyangqun/samtools-picard-bwa-python:1.25-0.7.19-3.5.0"
+  bwa: "docker://conanyangqun/samtools-picard-bwa-python:1.25-0.7.19-3.5.0"
   gatk_bqsr: "docker://us.gcr.io/broad-gatk/gatk:4.3.0.0"
   gatk: "docker://us.gcr.io/broad-gatk/gatk:4.6.1.0"
   verify_bam_id: "docker://us.gcr.io/broad-gotc-prod/verify-bam-id:1.0.1-c1cba76e979904eb69c31520a0d7f5be63c72253-1639071840"
-  picard_python: "docker://us.gcr.io/broad-gotc-prod/picard-python:1.0.0-2.26.10-1663951039"
-  samtools: "docker://us.gcr.io/broad-gotc-prod/samtools:1.0.0-1.11-1624651616"
-  python: "docker://us.gcr.io/broad-dsp-gcr-public/base/python:3.9-debian"
+  picard_python: "docker://conanyangqun/samtools-picard-bwa-python:1.25-0.7.19-3.5.0"
+  samtools: "docker://conanyangqun/samtools-picard-bwa-python:1.25-0.7.19-3.5.0"
+  python: "docker://conanyangqun/samtools-picard-bwa-python:1.25-0.7.19-3.5.0"
+

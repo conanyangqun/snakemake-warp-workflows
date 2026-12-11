@@ -32,6 +32,8 @@ if opt("output_cram", True) and opt("validate_cram", True):
         params:
             max_duplication_rate=0.30,
             max_chimerism_rate=0.15,
+            max_output =1000000000,
+            ignore = ["MISSING_TAG_NM"],
         container:
             cont("picard")
         wrapper:

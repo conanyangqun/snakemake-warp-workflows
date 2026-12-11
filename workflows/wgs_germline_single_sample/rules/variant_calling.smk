@@ -105,7 +105,7 @@ rule haplotype_caller:
         index=hc_vcf("{sample}", "{i}") + ".tbi",
         bamout=hc_bamout("{sample}", "{i}"),
     params:
-        contamination=contamination_value, # 来自于污染检测
+        contamination=contamination_value, # 来自于污染检测，可能需要优化以确保污染运行完毕
         make_gvcf=MAKE_GVCF,
         make_bamout=MAKE_BAMOUT,
     container:
@@ -150,6 +150,8 @@ if MAKE_BAMOUT:
     rule merge_bamouts:
         """
         合并各分片的 bamout，并建立索引
+        samtools merge合并
+        picard合并会抛出错误
         """
         input:
             bams=hc_bamouts_input,
@@ -163,7 +165,7 @@ if MAKE_BAMOUT:
         shell:
             """
             set -e
-            samtools merge -f {output.bam:q} {params.bams}
+            samtools merge {output.bam:q} {params.bams}
             samtools index {output.bam:q}
             mv {output.bam:q}.bai {output.bai:q}
             """

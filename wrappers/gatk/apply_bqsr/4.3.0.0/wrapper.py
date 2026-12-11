@@ -3,8 +3,33 @@ import shlex
 from snakemake.shell import shell
 
 q = shlex.quote
+bin_base_qualities = snakemake.params.get('bin_base_qualities', True)
+
+java_options = [
+    "-XX:GCTimeLimit=50",
+    "-XX:GCHeapFreeLimit=10",
+    "-XX:+PrintFlagsFinal",
+    "-XX:+PrintGCTimeStamps",
+    "-XX:+PrintGCDateStamps",
+    "-XX:+PrintGCDetails",
+    "-Xloggc:gc_log.log",
+    "-Xms3000m -Xmx3000m",
+    "-Dsamjdk.compression_level=2",
+]
+
+bin_base_qualities_args = [
+    "--static-quantized-quals 10",
+    "--static-quantized-quals 20",
+    "--static-quantized-quals 30",
+    "--static-quantized-quals 40",
+    "--static-quantized-quals 50",
+]
+
+
 args = [
-    "gatk", "--java-options", "-Xms3000m -Xmx3000m", "ApplyBQSR",
+    "gatk",
+    '--java-options "{}"'.format(' '.join(java_options)),
+    "ApplyBQSR",
     "--create-output-bam-md5",
     "--add-output-sam-program-record",
     "-R", q(snakemake.input.ref_fasta),
@@ -12,12 +37,15 @@ args = [
     "--use-original-qualities",
     "-O", q(snakemake.output.bam),
     "-bqsr", q(snakemake.input.recal_table),
+    " ".join(bin_base_qualities_args) if bin_base_qualities else "",
 ]
-for quals in (10, 20, 30):
-    args += ["--static-quantized-quals", str(quals)]
+
+# intervals.
 intervals = snakemake.params.intervals
 if not isinstance(intervals, (list, tuple)):
     intervals = [intervals]
 for interval in intervals:
-    args += ["-L", q(str(interval))]
+    args += ["-L " + q(str(interval))]
+
+# run.
 shell(" ".join(args))

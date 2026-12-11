@@ -11,6 +11,7 @@ if opt("cross_check_fingerprints", False) and ref_optional("haplotype_database_f
             metrics=sample_path("{sample}", "qc", "{sample}.cross_check_fingerprints.txt"),
         params:
             lod_threshold=-20.0,
+            cross_check_fingerprins_by="READGROUP",
         container:
             cont("picard")
         wrapper:
@@ -64,7 +65,7 @@ rule collect_readgroup_metrics:
         programs=["CollectAlignmentSummaryMetrics"],
         levels=["READ_GROUP"],
         assume_sorted=True,
-        collect_gc_bias_metrics=opt("collect_gc_bias_metrics", True),
+        collect_gc_bias_metrics=True,
     container:
         cont("picard")
     wrapper:
@@ -105,13 +106,14 @@ rule collect_aggregation_metrics:
         ],
         levels=["SAMPLE", "LIBRARY"],
         assume_sorted=True,
-        collect_gc_bias_metrics=opt("collect_gc_bias_metrics", True),
+        collect_gc_bias_metrics=True,
     container:
         cont("picard")
     wrapper:
         wrap("picard/collect_multiple_metrics/2.26.10")
 
 # 若提供样本的指纹VCF文件，考虑校验指纹
+# 对应WARP流程的QC.CheckFingerprintTask
 
 rule calculate_read_group_checksum:
     """

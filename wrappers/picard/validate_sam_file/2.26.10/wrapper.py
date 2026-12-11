@@ -17,7 +17,7 @@ def read_metric(path, column, skip_text=None):
         header = line.split("\t")
         if column not in header:
             continue
-        column_index = header.index(column)
+        column_index = header.index(column) # 找到目标列
         for row_line in lines[index + 1:]:
             if skip_text and skip_text in row_line:
                 continue
@@ -41,17 +41,23 @@ is_outlier_data = (
 )
 
 args = [
-    "java", "-Xms2000m", "-Xmx3000m", "-jar", "/usr/picard/picard.jar",
+    "java",
+    "-Xms2000m",
+    "-Xmx3000m",
+    "-jar",
+    "/biosoft/bin/picard.jar",
     "ValidateSamFile",
     "INPUT=" + q(snakemake.input.bam),
     "OUTPUT=" + q(snakemake.output[0]),
+    "MAX_OUTPUT={}".format(snakemake.params.get('max_output')) if snakemake.params.get('max_output') else "",
+    "IGNORE=null" if not snakemake.params.get("ignore") else "IGNORE=" + ' IGNORE='.join(ignore),
     "MODE=VERBOSE",
-    "IGNORE=MISSING_TAG_NM",
     "SKIP_MATE_VALIDATION=" + ("true" if is_outlier_data else "false"),
     "IS_BISULFITE_SEQUENCED=false",
 ]
+
+# reference.
 if snakemake.input.get("ref_fasta"):
     args.append("REFERENCE_SEQUENCE=" + q(snakemake.input.ref_fasta))
-if snakemake.input.get("previous_metrics"):
-    args.append("METRICS_FILE=" + q(snakemake.input.previous_metrics))
+
 shell(" ".join(args))

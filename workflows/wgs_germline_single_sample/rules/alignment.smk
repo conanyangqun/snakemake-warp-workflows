@@ -19,6 +19,7 @@ rule sam_to_fastq_bwa_mem_mba:
         compression_level=opt("compression_level", 2),
         unmap_contaminant_reads=opt("unmap_contaminant_reads", True),
         allow_empty_ref_alt=opt("allow_empty_ref_alt", False),
+        hard_clip_reads = opt("hard_clip_reads", False),
     container:
         cont("bwa")
     wrapper:

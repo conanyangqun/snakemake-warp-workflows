@@ -112,6 +112,7 @@ if opt("perform_bqsr", True):
                 md5=sample_path("{sample}", "bqsr", "group_{g}.recalibrated.bam.md5"),
             params:
                 intervals=lambda wildcards: bqsr_intervals(wildcards, with_unmapped=True),
+                bin_base_qualities = True,
             container:
                 cont("gatk_bqsr")
             wrapper:
@@ -174,6 +175,7 @@ if opt("perform_bqsr", True):
                 md5=recal_bam("{sample}") + ".md5",
             params:
                 intervals=lambda wildcards: [ref("calling_interval_list")],
+                bin_base_qualities = True,
             container:
                 cont("gatk_bqsr")
             wrapper:

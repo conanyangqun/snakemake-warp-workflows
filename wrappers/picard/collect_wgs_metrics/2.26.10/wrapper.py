@@ -5,7 +5,11 @@ from snakemake.shell import shell
 q = shlex.quote
 p = snakemake.params
 args = [
-    "java", "-Xms2000m", "-Xmx2500m", "-jar", "/usr/picard/picard.jar",
+    "java",
+    "-Xms2000m",
+    "-Xmx2500m",
+    "-jar",
+    "/biosoft/bin/picard.jar",
     p.command,
     "INPUT=" + q(snakemake.input.bam),
     "VALIDATION_STRINGENCY=SILENT",
@@ -16,4 +20,6 @@ args = [
     "USE_FAST_ALGORITHM=true",
     "READ_LENGTH=" + str(p.read_length),
 ]
+
+# run
 shell(" ".join(args))
