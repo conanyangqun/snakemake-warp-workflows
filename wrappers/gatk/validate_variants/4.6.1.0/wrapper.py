@@ -5,7 +5,7 @@ from snakemake.shell import shell
 q = shlex.quote
 args = [
     "gatk",
-    "--java-options", "-Xms5000m -Xmx5000m",
+    "--java-options", '"-Xms5000m -Xmx5000m"',
     "ValidateVariants",
     "-V", q(snakemake.input.vcf),
     "-R", q(snakemake.input.ref_fasta),

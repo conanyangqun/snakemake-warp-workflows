@@ -4,6 +4,7 @@ from snakemake.shell import shell
 
 q = shlex.quote
 
+'''
 java_options = [
     "-XX:GCTimeLimit=50",
     "-XX:GCHeapFreeLimit=10",
@@ -12,6 +13,10 @@ java_options = [
     "-XX:+PrintGCDateStamps",
     "-XX:+PrintGCDetails",
     "-Xloggc:gc_log.log",
+    "-Xms5000m -Xmx5500m",
+]
+'''
+java_options = [
     "-Xms5000m -Xmx5500m",
 ]
 

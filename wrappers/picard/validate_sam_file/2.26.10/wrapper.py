@@ -3,7 +3,14 @@ import shlex
 from snakemake.shell import shell
 
 q = shlex.quote
-
+ignore = snakemake.params.get("ignore", None)
+ignore_cmd = ""
+if not ignore:
+    ignore_cmd = "IGNORE=null"
+else:
+    if isinstance(ignore, str):
+        ignore = [ignore]
+    ignore_cmd = "IGNORE=" + ' IGNORE='.join(ignore)
 
 def read_metric(path, column, skip_text=None):
     with open(path) as handle:
@@ -50,7 +57,7 @@ args = [
     "INPUT=" + q(snakemake.input.bam),
     "OUTPUT=" + q(snakemake.output[0]),
     "MAX_OUTPUT={}".format(snakemake.params.get('max_output')) if snakemake.params.get('max_output') else "",
-    "IGNORE=null" if not snakemake.params.get("ignore") else "IGNORE=" + ' IGNORE='.join(ignore),
+    ignore_cmd,
     "MODE=VERBOSE",
     "SKIP_MATE_VALIDATION=" + ("true" if is_outlier_data else "false"),
     "IS_BISULFITE_SEQUENCED=false",

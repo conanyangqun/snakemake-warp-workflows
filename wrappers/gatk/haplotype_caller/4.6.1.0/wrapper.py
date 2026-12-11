@@ -9,7 +9,7 @@ make_bamout = snakemake.params.make_bamout
 args = [
     "gatk",
     "--java-options",
-    "-Xms6000m -Xmx8000m -XX:GCTimeLimit=50 -XX:GCHeapFreeLimit=10",
+    '"-Xms6000m -Xmx8000m -XX:GCTimeLimit=50 -XX:GCHeapFreeLimit=10"',
     "HaplotypeCaller",
     "-R", q(snakemake.input.ref_fasta),
     "-I", q(snakemake.input.bam),

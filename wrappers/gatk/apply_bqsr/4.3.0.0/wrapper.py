@@ -5,6 +5,7 @@ from snakemake.shell import shell
 q = shlex.quote
 bin_base_qualities = snakemake.params.get('bin_base_qualities', True)
 
+'''
 java_options = [
     "-XX:GCTimeLimit=50",
     "-XX:GCHeapFreeLimit=10",
@@ -16,6 +17,13 @@ java_options = [
     "-Xms3000m -Xmx3000m",
     "-Dsamjdk.compression_level=2",
 ]
+'''
+java_options = [
+    "-XX:GCTimeLimit=50",
+    "-XX:GCHeapFreeLimit=10",
+    "-Xms3000m -Xmx3000m",
+    "-Dsamjdk.compression_level=2",
+]
 
 bin_base_qualities_args = [
     "--static-quantized-quals 10",
@@ -24,7 +32,6 @@ bin_base_qualities_args = [
     "--static-quantized-quals 40",
     "--static-quantized-quals 50",
 ]
-
 
 args = [
     "gatk",

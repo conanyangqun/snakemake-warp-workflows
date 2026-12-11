@@ -7,18 +7,21 @@ p = snakemake.params
 ref = q(snakemake.input.ref_fasta)
 alt = q(snakemake.input.ref_alt)
 allow_empty = str(p.allow_empty_ref_alt).lower()
-hard_clip_reads = boolean(p.get(hard_clip_reads, False))
+hard_clip_reads = bool(p.get("hard_clip_reads", False))
 hard_clip_reads_cmd = "CLIP_OVERLAPPING_READS=true CLIP_OVERLAPPING_READS_OPERATOR=H" if hard_clip_reads else ""
 
+# 注意: cmd用的是format格式化，因此shell变量如果带${xxx}必须用{{{{xxx}}}}转义
 cmd = f"""
 BWA_VERSION=$(bwa 2>&1 | \
   grep -e '^Version' | \
-  sed 's/Version: //')
+  sed 's/^Version: //' \
+  || true)
+
 
 set -o pipefail
 set -e
 
-if [ -z ${{BWA_VERSION}} ]; then
+if [ -z ${{{{BWA_VERSION}}}} ]; then
   exit 1;
 fi
 
@@ -56,7 +59,7 @@ java -Xms1000m -Xmx1000m -jar /biosoft/bin/picard.jar \
   MAX_INSERTIONS_OR_DELETIONS=-1 \
   PRIMARY_ALIGNMENT_STRATEGY=MostDistant \
   PROGRAM_RECORD_ID=bwamem \
-  PROGRAM_GROUP_VERSION="${{BWA_VERSION}}" \
+  PROGRAM_GROUP_VERSION="${{{{BWA_VERSION}}}}" \
   PROGRAM_GROUP_COMMAND_LINE="bwa mem -K 100000000 -p -v 3 -t {snakemake.threads} -Y {ref}" \
   PROGRAM_GROUP_NAME=bwamem \
   UNMAPPED_READ_STRATEGY=COPY_TO_TAG \

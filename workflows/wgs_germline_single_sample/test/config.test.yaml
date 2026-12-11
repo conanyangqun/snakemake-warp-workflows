@@ -30,6 +30,7 @@ options:
   perform_bqsr: true
   bqsr_scatter: true
   check_contamination: true
+  contamination_disable_sanity_checkk: false
   alignment_threads: 8
   cross_check_fingerprints: true
   unmap_contaminant_reads: true

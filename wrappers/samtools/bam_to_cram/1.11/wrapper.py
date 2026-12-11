@@ -11,7 +11,7 @@ set -o pipefail
 
 samtools view -C -T {q(snakemake.input.ref_fasta)} {q(snakemake.input.bam)} \\
   | tee {q(snakemake.output.cram)} \\
-  | md5sum | awk '{{print $1}}' > {q(snakemake.output.md5)}
+  | md5sum | awk '{{{{print $1}}}}' > {q(snakemake.output.md5)}
 
 ref_cache=$(mktemp -d ref_cache.XXXXXXXX)
 trap 'rm -rf "$ref_cache"' EXIT

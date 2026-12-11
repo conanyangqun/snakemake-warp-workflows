@@ -14,7 +14,7 @@ args = [
 args += ["INPUT=" + q(bam) for bam in snakemake.input.bams]
 args += [
     "OUTPUT=" + q(snakemake.output[0]),
-    "HAPLOTYPE_DATABASE=" + q(snakemake.input.haplotype_database),
+    "HAPLOTYPE_MAP=" + q(snakemake.input.haplotype_database),
     "EXPECT_ALL_GROUPS_TO_MATCH=true",
     "CROSSCHECK_BY=" + q(snakemake.params.cross_check_fingerprins_by),
     "LOD_THRESHOLD=" + str(snakemake.params.lod_threshold),
