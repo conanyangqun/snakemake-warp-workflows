@@ -1,0 +1,149 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      workflows: ${{ steps.filter.outputs.workflows }}
+      python: ${{ steps.filter.outputs.python }}
+      yaml: ${{ steps.filter.outputs.yaml }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Detect changed paths
+        id: filter
+        run: |
+          set -euo pipefail
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            base="${{ github.event.pull_request.base.sha }}"
+            head="${{ github.sha }}"
+          elif [ "${{ github.event_name }}" = "push" ] && [ "${{ github.event.before }}" != "0000000000000000000000000000000000000000" ]; then
+            base="${{ github.event.before }}"
+            head="${{ github.sha }}"
+          else
+            base=""
+          fi
+
+          if [ -n "$base" ]; then
+            git diff --name-only "$base" "$head" > changed.txt
+          else
+            git ls-files > changed.txt
+          fi
+
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          import os
+          from pathlib import Path
+
+          changed = [line.strip() for line in Path("changed.txt").read_text().splitlines() if line.strip()]
+          wrappers_changed = any(path.startswith("wrappers/") for path in changed)
+
+          workflow_dirs = [
+              path.name
+              for path in sorted(Path("workflows").iterdir())
+              if (path / "Snakefile").is_file()
+          ] if Path("workflows").is_dir() else []
+
+          workflows = sorted({
+              path.split("/")[1]
+              for path in changed
+              if path.startswith("workflows/")
+              and len(path.split("/")) >= 2
+              and path.split("/")[1] in workflow_dirs
+          })
+          if wrappers_changed:
+              workflows = workflow_dirs
+
+          python_changed = wrappers_changed or any(path.endswith(".py") for path in changed)
+          yaml_changed = wrappers_changed or any(
+              path.lower().endswith((".yaml", ".yml")) for path in changed
+          )
+
+          print(f"workflows={json.dumps(workflows)}")
+          print(f"python={str(python_changed).lower()}")
+          print(f"yaml={str(yaml_changed).lower()}")
+          PY
+
+  static-check:
+    needs: changes
+    if: needs.changes.outputs.python == 'true' || needs.changes.outputs.yaml == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Check Python syntax
+        if: needs.changes.outputs.python == 'true'
+        run: python -m compileall -q wrappers
+
+      - name: Validate YAML files
+        if: needs.changes.outputs.yaml == 'true'
+        run: |
+          python -m pip install --quiet 'PyYAML==6.0.2'
+          python - <<'PY'
+          from pathlib import Path
+
+          import yaml
+
+          files = sorted(Path(".").rglob("*.yaml")) + sorted(Path(".").rglob("*.yml"))
+          for path in files:
+              if ".git" in path.parts:
+                  continue
+              with path.open(encoding="utf-8") as handle:
+                  list(yaml.safe_load_all(handle))
+              print(f"OK {path}")
+          PY
+
+  dry-run:
+    needs: changes
+    if: needs.changes.outputs.workflows != '[]'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        workflow: ${{ fromJSON(needs.changes.outputs.workflows) }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Snakemake
+        run: python -m pip install --quiet 'snakemake==9.27.2'
+
+      - name: Dry-run ${{ matrix.workflow }}
+        run: |
+          set -euo pipefail
+          workflow="${{ matrix.workflow }}"
+          repo="$GITHUB_WORKSPACE"
+          config="$repo/workflows/$workflow/test/config.test.yaml"
+          if [ ! -f "$config" ]; then
+            echo "missing test config: $config" >&2
+            exit 1
+          fi
+
+          run_dir="$(mktemp -d)"
+          cd "$run_dir"
+          snakemake --dry-run --cores 1 \
+            --snakefile "$repo/workflows/$workflow/Snakefile" \
+            --configfile "$config"

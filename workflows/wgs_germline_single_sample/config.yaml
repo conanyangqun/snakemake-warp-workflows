@@ -1,0 +1,64 @@
+samples: ""
+input_dir: ""
+output_dir: "results"
+reference_dir: "gs://gcp-public-data--broad-references/hg38/v0/"
+container_dir: ""
+
+references:
+  ref_fasta: "Homo_sapiens_assembly38.fasta"
+  ref_fasta_index: "Homo_sapiens_assembly38.fasta.fai"
+  ref_dict: "Homo_sapiens_assembly38.dict"
+  ref_alt: "Homo_sapiens_assembly38.fasta.64.alt"
+  ref_amb: "Homo_sapiens_assembly38.fasta.64.amb"
+  ref_ann: "Homo_sapiens_assembly38.fasta.64.ann"
+  ref_bwt: "Homo_sapiens_assembly38.fasta.64.bwt"
+  ref_pac: "Homo_sapiens_assembly38.fasta.64.pac"
+  ref_sa: "Homo_sapiens_assembly38.fasta.64.sa"
+  dbsnp_vcf: "Homo_sapiens_assembly38.dbsnp138.vcf.gz"
+  dbsnp_vcf_index: "Homo_sapiens_assembly38.dbsnp138.vcf.gz.tbi"
+  known_indels_vcfs: [
+    "Mills_and_1000G_gold_standard.indels.hg38.vcf.gz",
+    "Homo_sapiens_assembly38.known_indels.vcf.gz",
+  ]
+  known_indels_indices: [
+    "Mills_and_1000G_gold_standard.indels.hg38.vcf.gz.tbi",
+    "Homo_sapiens_assembly38.known_indels.vcf.gz.tbi",
+  ]
+  calling_interval_list: "wgs_calling_regions.hg38.interval_list"
+  evaluation_interval_list: "wgs_evaluation_regions.hg38.interval_list"
+  wgs_coverage_interval_list: "wgs_coverage_regions.hg38.interval_list"
+  haplotype_database_file: "Homo_sapiens_assembly38.haplotype_database.txt"
+  contamination_sites_ud: "contamination-resources/1000g/1000g.phase3.100k.b38.vcf.gz.dat.UD"
+  contamination_sites_bed: "contamination-resources/1000g/1000g.phase3.100k.b38.vcf.gz.dat.bed"
+  contamination_sites_mu: "contamination-resources/1000g/1000g.phase3.100k.b38.vcf.gz.dat.mu"
+
+options:
+  perform_bqsr: true
+  bqsr_scatter: true
+  check_contamination: true
+  contamination_disable_sanity_check: false
+  alignment_threads: 8
+  cross_check_fingerprints: true
+  unmap_contaminant_reads: true
+  allow_empty_ref_alt: false
+  compression_level: 2
+  read_length: 250
+  haplotype_scatter_count: 10
+  break_bands_at_multiples_of: 100000
+  make_gvcf: true
+  make_bamout: false
+  reblock: false
+  output_cram: true
+  validate_cram: true
+  validate_vcf: true
+  collect_gc_bias_metrics: true
+
+containers:
+  picard: "docker://conanyangqun/samtools-picard-bwa-python:1.25-0.7.19-3.5.0"
+  bwa: "docker://conanyangqun/samtools-picard-bwa-python:1.25-0.7.19-3.5.0"
+  gatk_bqsr: "docker://us.gcr.io/broad-gatk/gatk:4.3.0.0"
+  gatk: "docker://us.gcr.io/broad-gatk/gatk:4.6.1.0"
+  verify_bam_id: "docker://us.gcr.io/broad-gotc-prod/verify-bam-id:1.0.1-c1cba76e979904eb69c31520a0d7f5be63c72253-1639071840"
+  picard_python: "docker://conanyangqun/samtools-picard-bwa-python:1.25-0.7.19-3.5.0"
+  samtools: "docker://conanyangqun/samtools-picard-bwa-python:1.25-0.7.19-3.5.0"
+  python: "docker://conanyangqun/samtools-picard-bwa-python:1.25-0.7.19-3.5.0"

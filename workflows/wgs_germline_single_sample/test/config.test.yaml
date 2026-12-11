@@ -1,0 +1,59 @@
+samples: "test/samples.tsv"
+input_dir: "test/data"
+output_dir: "test_results"
+reference_dir: "test/dummy"
+container_dir: ""
+
+references:
+  ref_fasta: "ref.fasta"
+  ref_fasta_index: "ref.fasta.fai"
+  ref_dict: "ref.dict"
+  ref_alt: "ref.alt"
+  ref_amb: "ref.fasta.amb"
+  ref_ann: "ref.fasta.ann"
+  ref_bwt: "ref.fasta.bwt"
+  ref_pac: "ref.fasta.pac"
+  ref_sa: "ref.fasta.sa"
+  dbsnp_vcf: "dbsnp.vcf.gz"
+  dbsnp_vcf_index: "dbsnp.vcf.gz.tbi"
+  known_indels_vcfs: []
+  known_indels_indices: []
+  calling_interval_list: "calling.interval_list"
+  evaluation_interval_list: "evaluation.interval_list"
+  wgs_coverage_interval_list: "coverage.interval_list"
+  haplotype_database_file: "haplotype_database.txt"
+  contamination_sites_ud: "contamination.UD"
+  contamination_sites_bed: "contamination.bed"
+  contamination_sites_mu: "contamination.mu"
+
+options:
+  perform_bqsr: true
+  bqsr_scatter: true
+  check_contamination: true
+  contamination_disable_sanity_checkk: false
+  alignment_threads: 8
+  cross_check_fingerprints: true
+  unmap_contaminant_reads: true
+  allow_empty_ref_alt: true
+  compression_level: 2
+  read_length: 250
+  haplotype_scatter_count: 10
+  break_bands_at_multiples_of: 100000
+  make_gvcf: true
+  make_bamout: false
+  reblock: false
+  output_cram: true
+  validate_cram: true
+  validate_vcf: true
+  collect_gc_bias_metrics: true
+
+containers:
+  picard: "docker://conanyangqun/samtools-picard-bwa-python:1.25-0.7.19-3.5.0"
+  bwa: "docker://conanyangqun/samtools-picard-bwa-python:1.25-0.7.19-3.5.0"
+  gatk_bqsr: "docker://us.gcr.io/broad-gatk/gatk:4.3.0.0"
+  gatk: "docker://us.gcr.io/broad-gatk/gatk:4.6.1.0"
+  verify_bam_id: "docker://us.gcr.io/broad-gotc-prod/verify-bam-id:1.0.1-c1cba76e979904eb69c31520a0d7f5be63c72253-1639071840"
+  picard_python: "docker://conanyangqun/samtools-picard-bwa-python:1.25-0.7.19-3.5.0"
+  samtools: "docker://conanyangqun/samtools-picard-bwa-python:1.25-0.7.19-3.5.0"
+  python: "docker://conanyangqun/samtools-picard-bwa-python:1.25-0.7.19-3.5.0"
+
