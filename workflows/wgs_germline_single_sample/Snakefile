@@ -1,10 +1,9 @@
 import os
-import csv
-import glob
 
 shell.executable("bash")
 
-WORKFLOW_DIR = workflow.basedir
+SHARED_WORKFLOW_DIR = os.path.abspath(str(workflow.included_stack[-1].get_basedir()))
+WORKFLOW_DIR = SHARED_WORKFLOW_DIR
 configfile: os.path.join(WORKFLOW_DIR, "config.yaml")
 
 include: os.path.join(WORKFLOW_DIR, "rules", "common.smk")

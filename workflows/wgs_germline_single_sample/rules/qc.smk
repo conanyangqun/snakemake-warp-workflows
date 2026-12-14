@@ -29,9 +29,9 @@ if opt("check_contamination", False):
             bam=sorted_bam("{sample}"),
             bai=sorted_index("{sample}"),
             ref_fasta=ref("ref_fasta"),
-            ud=ref("contamination_sites_ud"),
-            bed=ref("contamination_sites_bed"),
-            mu=ref("contamination_sites_mu"),
+            ud=lambda wildcards: contamination_resources(wildcards)[0],
+            bed=lambda wildcards: contamination_resources(wildcards)[1],
+            mu=lambda wildcards: contamination_resources(wildcards)[2],
         output:
             selfsm=sample_path("{sample}", "qc", "{sample}.selfSM"),
             contamination=contamination_file("{sample}"),

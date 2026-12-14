@@ -1,7 +1,11 @@
+import csv
+import glob
+import os
 import re
 from typing import Any, Dict, List, Optional, Sequence, Union
 
-WRAPPER_ROOT = os.path.abspath(os.path.join(WORKFLOW_DIR, "..", "..", "wrappers"))
+SHARED_WORKFLOW_DIR = os.path.abspath(str(workflow.included_stack[0].get_basedir()))
+WRAPPER_ROOT = os.path.abspath(os.path.join(SHARED_WORKFLOW_DIR, "..", "..", "wrappers"))
 RUNDIR = os.getcwd()
 
 
@@ -49,7 +53,8 @@ def opt(key: str, default: Any = None) -> Any:
     Returns:
         Any: 选项值；未配置时返回 ``default``。
     """
-    return config["options"].get(key, default)
+    # 命令行 --config key=value 写入顶层键，优先于 options 中的默认值。
+    return config.get(key, config["options"].get(key, default))
 
 
 def expand_env(value: Any) -> str:
@@ -460,6 +465,17 @@ def contamination_file(sample: str) -> str:
         str: 污染率文本文件（单行数值）的绝对路径。
     """
     return sample_path(sample, "qc", sample + ".contamination.txt")
+
+
+def contamination_resources(wildcards: Any) -> List[str]:
+    """
+    返回污染估计使用的 UD/bed/mu 资源路径，供 WES 覆盖。
+    """
+    return [
+        ref("contamination_sites_ud"),
+        ref("contamination_sites_bed"),
+        ref("contamination_sites_mu"),
+    ]
 
 
 def hc_vcf(sample: str, index: str) -> str:
