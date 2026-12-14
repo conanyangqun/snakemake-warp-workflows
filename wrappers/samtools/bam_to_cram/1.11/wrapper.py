@@ -2,6 +2,15 @@ import shlex
 
 from snakemake.shell import shell
 
+
+def run_shell(cmd: str) -> None:
+    """Execute a shell command with stdout/stderr redirected to the rule's log."""
+    logs = list(getattr(snakemake, "log", []))
+    if logs:
+        cmd = "exec > {} 2>&1\n{}".format(shlex.quote(str(logs[0])), cmd)
+    shell(cmd)
+
+
 # 后续考虑多样本共享ref缓存
 
 q = shlex.quote
@@ -22,4 +31,4 @@ samtools index {q(snakemake.output.cram)}
 """
 
 # run
-shell(cmd)
+run_shell(cmd)

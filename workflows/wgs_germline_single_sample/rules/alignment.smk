@@ -14,6 +14,8 @@ rule sam_to_fastq_bwa_mem_mba:
     output:
         bam=aln_bam("{sample}", "{unit}"),
         log=aln_log("{sample}", "{unit}"),
+    log:
+        sample_path("{sample}", "logs", "sam_to_fastq_bwa_mem_mba", "unit_{unit}.log")
     threads: int(opt("alignment_threads", 8))
     params:
         compression_level=opt("compression_level", 2),
@@ -41,6 +43,8 @@ rule collect_unsorted_readgroup_metrics:
         sample_path("{sample}", "qc", "unit_{unit}.unsorted.quality_by_cycle_metrics"),
         sample_path("{sample}", "qc", "unit_{unit}.unsorted.quality_distribution.pdf"),
         sample_path("{sample}", "qc", "unit_{unit}.unsorted.quality_distribution_metrics"),
+    log:
+        sample_path("{sample}", "logs", "collect_unsorted_readgroup_metrics", "unit_{unit}.log")
     params:
         output_prefix=lambda wildcards: sample_path(
             wildcards.sample, "qc", "unit_%s.unsorted" % wildcards.unit
@@ -71,6 +75,8 @@ rule mark_duplicates:
     output:
         bam=sample_path("{sample}", "aligned", "{sample}.duplicates_marked.bam"),
         metrics=sample_path("{sample}", "qc", "{sample}.duplicate_metrics.txt"),
+    log:
+        sample_path("{sample}", "logs", "mark_duplicates.log")
     params:
         compression_level=opt("compression_level", 2),
     container:
@@ -89,6 +95,8 @@ rule sort_sam:
         bam=sorted_bam("{sample}"),
         bai=sorted_index("{sample}"),
         md5=sorted_bam("{sample}") + ".md5",
+    log:
+        sample_path("{sample}", "logs", "sort_sam.log")
     params:
         compression_level=opt("compression_level", 2),
     container:
@@ -106,5 +114,10 @@ rule select_final_bam:
     output:
         bam=final_bam("{sample}"),
         bai=final_index("{sample}"),
+    log:
+        sample_path("{sample}", "logs", "select_final_bam.log")
     shell:
-        "ln -sf {input[0]:q} {output.bam:q} && ln -sf {input[1]:q} {output.bai:q}"
+        """
+        exec > {log:q} 2>&1
+        ln -sf {input[0]:q} {output.bam:q} && ln -sf {input[1]:q} {output.bai:q}
+        """

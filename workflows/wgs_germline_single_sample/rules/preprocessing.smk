@@ -28,8 +28,13 @@ rule import_ubam:
         source=lambda wildcards: unit_spec(wildcards)["path"],
     output:
         ubam=sample_path("{sample}", "ubam", "imported", "unit_{unit}.u.bam"),
+    log:
+        sample_path("{sample}", "logs", "import_ubam", "unit_{unit}.log")
     shell:
-        "ln -sf {input.source:q} {output.ubam:q}"
+        """
+        exec > {log:q} 2>&1
+        ln -sf {input.source:q} {output.ubam:q}
+        """
 
 
 rule fastq_to_ubam:
@@ -41,6 +46,8 @@ rule fastq_to_ubam:
         fq2=lambda wildcards: unit_spec(wildcards)["fq2"] or [],
     output:
         ubam=sample_path("{sample}", "ubam", "from_fastq", "unit_{unit}.u.bam"),
+    log:
+        sample_path("{sample}", "logs", "fastq_to_ubam", "unit_{unit}.log")
     params:
         sample=lambda wildcards: unit_spec(wildcards)["sample_name"],
         library=lambda wildcards: unit_spec(wildcards)["library"],
@@ -61,8 +68,13 @@ rule select_ubam:
         source=selected_ubam_source,
     output:
         ubam=u_path("{sample}", "{unit}"),
+    log:
+        sample_path("{sample}", "logs", "select_ubam", "unit_{unit}.log")
     shell:
-        "ln -sf {input.source:q} {output.ubam:q}"
+        """
+        exec > {log:q} 2>&1
+        ln -sf {input.source:q} {output.ubam:q}
+        """
 
 
 rule collect_quality_yield_metrics:
@@ -73,6 +85,8 @@ rule collect_quality_yield_metrics:
         bam=u_path("{sample}", "{unit}"),
     output:
         metrics=sample_path("{sample}", "qc", "unit_{unit}.quality_yield_metrics.txt"),
+    log:
+        sample_path("{sample}", "logs", "collect_quality_yield_metrics", "unit_{unit}.log")
     container:
         cont("picard")
     wrapper:

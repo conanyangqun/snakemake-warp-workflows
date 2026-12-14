@@ -11,6 +11,8 @@ if opt("output_cram", True):
             cram=cram_path("{sample}"),
             crai=cram_path("{sample}") + ".crai",
             md5=cram_path("{sample}") + ".md5",
+        log:
+            sample_path("{sample}", "logs", "bam_to_cram.log")
         container:
             cont("samtools")
         wrapper:
@@ -29,6 +31,8 @@ if opt("output_cram", True) and opt("validate_cram", True):
             chimerism_metrics_file=sample_path("{sample}", "qc", "{sample}.aggregation.alignment_summary_metrics"),
         output:
             report=sample_path("{sample}", "qc", "{sample}.validate_cram_report.txt"),
+        log:
+            sample_path("{sample}", "logs", "validate_cram.log")
         params:
             max_duplication_rate=0.30,
             max_chimerism_rate=0.15,

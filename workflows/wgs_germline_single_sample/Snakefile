@@ -19,3 +19,5 @@ include: os.path.join(WORKFLOW_DIR, "rules", "cram.smk")
 rule all:
     input:
         all_outputs()
+    log:
+        os.path.join(OUT, "logs", "all.log")

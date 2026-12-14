@@ -73,6 +73,8 @@ if HC_SCATTER > 1:
             intervals=ref("calling_interval_list"),
         output:
             directory(sample_path("{sample}", "intervals", "scatter")),
+        log:
+            sample_path("{sample}", "logs", "scatter_calling_intervals.log")
         params:
             scatter_count=HC_SCATTER,
             break_bands_at_multiples_of=opt("break_bands_at_multiples_of", 100000),
@@ -87,8 +89,13 @@ else:
             intervals=ref("calling_interval_list"),
         output:
             sample_path("{sample}", "intervals", "scatter", "interval_1.interval_list"),
+        log:
+            sample_path("{sample}", "logs", "scatter_calling_intervals.log")
         shell:
-            "ln -sf {input.intervals:q} {output:q}"
+            """
+            exec > {log:q} 2>&1
+            ln -sf {input.intervals:q} {output:q}
+            """
 
 
 rule haplotype_caller:
@@ -104,6 +111,8 @@ rule haplotype_caller:
         vcf=hc_vcf("{sample}", "{i}"),
         index=hc_vcf("{sample}", "{i}") + ".tbi",
         bamout=hc_bamout("{sample}", "{i}"),
+    log:
+        sample_path("{sample}", "logs", "haplotype_caller", "interval_{i}.log")
     params:
         contamination=contamination_value, # 来自于污染检测，可能需要优化以确保污染运行完毕
         make_gvcf=MAKE_GVCF,
@@ -123,6 +132,8 @@ rule merge_vcfs:
     output:
         vcf=merged_vcf("{sample}"),
         index=merged_vcf("{sample}") + ".tbi",
+    log:
+        sample_path("{sample}", "logs", "merge_vcfs.log")
     container:
         cont("picard")
     wrapper:
@@ -140,6 +151,8 @@ if MAKE_BAMOUT:
             bam=hc_sorted_bamout("{sample}", "{i}"),
             bai=hc_sorted_bamout_index("{sample}", "{i}"),
             md5=hc_sorted_bamout("{sample}", "{i}") + ".md5",
+        log:
+            sample_path("{sample}", "logs", "sort_bamout", "interval_{i}.log")
         params:
             compression_level=opt("compression_level", 2),
         container:
@@ -158,12 +171,15 @@ if MAKE_BAMOUT:
         output:
             bam=final_bamout("{sample}"),
             bai=final_bamout_index("{sample}"),
+        log:
+            sample_path("{sample}", "logs", "merge_bamouts.log")
         params:
             bams=lambda wildcards, input: " ".join(shlex.quote(path) for path in input.bams),
         container:
             cont("samtools")
         shell:
             """
+            exec > {log:q} 2>&1
             set -e
             samtools merge {output.bam:q} {params.bams}
             samtools index {output.bam:q}
@@ -183,6 +199,8 @@ if MAKE_GVCF and REBLOCK:
         output:
             vcf=reblocked_vcf("{sample}"),
             index=reblocked_vcf("{sample}") + ".tbi",
+        log:
+            sample_path("{sample}", "logs", "reblock_gvcf.log")
         container:
             cont("gatk")
         wrapper:
@@ -198,8 +216,13 @@ rule select_final_vcf:
     output:
         vcf=final_vcf("{sample}"),
         index=final_vcf("{sample}") + ".tbi",
+    log:
+        sample_path("{sample}", "logs", "select_final_vcf.log")
     shell:
-        "ln -sf {input[0]:q} {output.vcf:q} && ln -sf {input[1]:q} {output.index:q}"
+        """
+        exec > {log:q} 2>&1
+        ln -sf {input[0]:q} {output.vcf:q} && ln -sf {input[1]:q} {output.index:q}
+        """
 
 # 是否验证VCF
 if opt("validate_vcf", True):
@@ -215,6 +238,8 @@ if opt("validate_vcf", True):
             dbsnp=ref("dbsnp_vcf"),
         output:
             marker=sample_path("{sample}", "qc", "{sample}.validate_variants.passed"),
+        log:
+            sample_path("{sample}", "logs", "validate_variants.log")
         params:
             is_gvcf=MAKE_GVCF,
             extra_args="--no-overlaps" if REBLOCK else "",
@@ -237,6 +262,8 @@ rule collect_variant_calling_metrics:
     output:
         summary=sample_path("{sample}", "qc", "{sample}.variant_calling_summary_metrics"),
         detail=sample_path("{sample}", "qc", "{sample}.variant_calling_detail_metrics"),
+    log:
+        sample_path("{sample}", "logs", "collect_variant_calling_metrics.log")
     params:
         output_prefix=lambda wildcards: sample_path(wildcards.sample, "qc", wildcards.sample),
         is_gvcf=MAKE_GVCF,

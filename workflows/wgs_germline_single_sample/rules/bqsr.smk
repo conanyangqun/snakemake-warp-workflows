@@ -58,6 +58,8 @@ if opt("perform_bqsr", True):
                 grouping_with_unmapped=sample_path(
                     "{sample}", "bqsr", "sequence_grouping_with_unmapped.txt"
                 ),
+            log:
+                sample_path("{sample}", "logs", "create_sequence_grouping.log")
             container:
                 cont("python")
             wrapper:
@@ -74,6 +76,8 @@ if opt("perform_bqsr", True):
                 known_sites=known_sites_input,
             output:
                 report=sample_path("{sample}", "bqsr", "group_{g}.recal.table"),
+            log:
+                sample_path("{sample}", "logs", "base_recalibrator", "group_{g}.log")
             params:
                 intervals=lambda wildcards: bqsr_intervals(wildcards),
             container:
@@ -92,6 +96,8 @@ if opt("perform_bqsr", True):
                 ],
             output:
                 report=recal_table("{sample}"),
+            log:
+                sample_path("{sample}", "logs", "gather_bqsr_reports.log")
             container:
                 cont("gatk_bqsr")
             wrapper:
@@ -110,6 +116,8 @@ if opt("perform_bqsr", True):
                 bam=sample_path("{sample}", "bqsr", "group_{g}.recalibrated.bam"),
                 bai=sample_path("{sample}", "bqsr", "group_{g}.recalibrated.bai"),
                 md5=sample_path("{sample}", "bqsr", "group_{g}.recalibrated.bam.md5"),
+            log:
+                sample_path("{sample}", "logs", "apply_bqsr", "group_{g}.log")
             params:
                 intervals=lambda wildcards: bqsr_intervals(wildcards, with_unmapped=True),
                 bin_base_qualities = True,
@@ -133,6 +141,8 @@ if opt("perform_bqsr", True):
                 bam=gather_bam("{sample}"),
                 bai=index_of(gather_bam("{sample}")),
                 md5=gather_bam("{sample}") + ".md5",
+            log:
+                sample_path("{sample}", "logs", "gather_bqsr_bams.log")
             params:
                 compression_level=opt("compression_level", 2),
             container:
@@ -153,6 +163,8 @@ if opt("perform_bqsr", True):
                 known_sites=known_sites_input,
             output:
                 report=recal_table("{sample}"),
+            log:
+                sample_path("{sample}", "logs", "base_recalibrator.log")
             params:
                 intervals=lambda wildcards: [ref("calling_interval_list")],
             container:
@@ -173,6 +185,8 @@ if opt("perform_bqsr", True):
                 bam=recal_bam("{sample}"),
                 bai=index_of(recal_bam("{sample}")),
                 md5=recal_bam("{sample}") + ".md5",
+            log:
+                sample_path("{sample}", "logs", "apply_bqsr.log")
             params:
                 intervals=lambda wildcards: [ref("calling_interval_list")],
                 bin_base_qualities = True,

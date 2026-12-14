@@ -9,6 +9,8 @@ if opt("cross_check_fingerprints", False) and ref_optional("haplotype_database_f
             haplotype_database=ref("haplotype_database_file"),
         output:
             metrics=sample_path("{sample}", "qc", "{sample}.cross_check_fingerprints.txt"),
+        log:
+            sample_path("{sample}", "logs", "cross_check_fingerprints.log")
         params:
             lod_threshold=-20.0,
             cross_check_fingerprins_by="READGROUP",
@@ -33,6 +35,8 @@ if opt("check_contamination", False):
         output:
             selfsm=sample_path("{sample}", "qc", "{sample}.selfSM"),
             contamination=contamination_file("{sample}"),
+        log:
+            sample_path("{sample}", "logs", "check_contamination.log")
         params:
             output_prefix=lambda wildcards: sample_path(
                 wildcards.sample, "qc", wildcards.sample
@@ -58,6 +62,8 @@ rule collect_readgroup_metrics:
         sample_path("{sample}", "qc", "{sample}.read_group.gc_bias.detail_metrics"),
         sample_path("{sample}", "qc", "{sample}.read_group.gc_bias.pdf"),
         sample_path("{sample}", "qc", "{sample}.read_group.gc_bias.summary_metrics"),
+    log:
+        sample_path("{sample}", "logs", "collect_readgroup_metrics.log")
     params:
         output_prefix=lambda wildcards: sample_path(
             wildcards.sample, "qc", wildcards.sample + ".read_group"
@@ -94,6 +100,8 @@ rule collect_aggregation_metrics:
         sample_path("{sample}", "qc", "{sample}.aggregation.quality_distribution.pdf"),
         sample_path("{sample}", "qc", "{sample}.aggregation.quality_distribution_metrics"),
         sample_path("{sample}", "qc", "{sample}.aggregation.error_summary_metrics"),
+    log:
+        sample_path("{sample}", "logs", "collect_aggregation_metrics.log")
     params:
         output_prefix=lambda wildcards: sample_path(
             wildcards.sample, "qc", wildcards.sample + ".aggregation"
@@ -123,6 +131,8 @@ rule calculate_read_group_checksum:
         bam=final_bam("{sample}"),
     output:
         checksum=sample_path("{sample}", "qc", "{sample}.read_group_checksum.md5"),
+    log:
+        sample_path("{sample}", "logs", "calculate_read_group_checksum.log")
     container:
         cont("picard")
     wrapper:
@@ -140,6 +150,8 @@ rule collect_wgs_metrics:
         intervals=ref("wgs_coverage_interval_list"),
     output:
         metrics=sample_path("{sample}", "qc", "{sample}.wgs_metrics"),
+    log:
+        sample_path("{sample}", "logs", "collect_wgs_metrics.log")
     params:
         command="CollectWgsMetrics",
         read_length=opt("read_length", 250),
@@ -160,6 +172,8 @@ rule collect_raw_wgs_metrics:
         intervals=ref("wgs_coverage_interval_list"),
     output:
         metrics=sample_path("{sample}", "qc", "{sample}.raw_wgs_metrics"),
+    log:
+        sample_path("{sample}", "logs", "collect_raw_wgs_metrics.log")
     params:
         command="CollectRawWgsMetrics",
         read_length=opt("read_length", 250),
