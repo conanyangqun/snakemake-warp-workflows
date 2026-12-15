@@ -13,7 +13,8 @@ def wes_ref(key: str):
     返回 WES 参考资源路径（先按运行目录，再回退到流程目录）。
     """
     value = config.get("wes_references", {}).get(key)
-    return resolve_fallback(value, RUNDIR, WORKFLOW_DIR)
+    return resolve(value, REF_DIR)
+    # return resolve_fallback(value, RUNDIR, WORKFLOW_DIR)
 
 
 def wes_opt(key: str, default: Any = None) -> Any:

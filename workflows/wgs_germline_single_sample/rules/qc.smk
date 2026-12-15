@@ -139,45 +139,49 @@ rule calculate_read_group_checksum:
         wrap("picard/calculate_read_group_checksum/2.26.10")
 
 
-rule collect_wgs_metrics:
-    """
-    计算 WGS 级别的QC指标
-    """
-    input:
-        bam=final_bam("{sample}"),
-        bai=final_index("{sample}"),
-        ref_fasta=ref("ref_fasta"),
-        intervals=ref("wgs_coverage_interval_list"),
-    output:
-        metrics=sample_path("{sample}", "qc", "{sample}.wgs_metrics"),
-    log:
-        sample_path("{sample}", "logs", "collect_wgs_metrics.log")
-    params:
-        command="CollectWgsMetrics",
-        read_length=opt("read_length", 250),
-    container:
-        cont("picard")
-    wrapper:
-        wrap("picard/collect_wgs_metrics/2.26.10")
+# 这两个规则属于 WGS 专属 QC，依赖 wgs_coverage_interval_list。
+# WES 复用本文件时不需要该区间；若不配置，Snakemake 会把 None 当成
+# 非法 input，导致整个流程在解析阶段就报 RuleException。这里按配置
+# 是否存在来定义规则，未配置时不生成规则及其输出要求。
+if ref("wgs_coverage_interval_list"):
+    rule collect_wgs_metrics:
+        """
+        计算 WGS 级别的QC指标
+        """
+        input:
+            bam=final_bam("{sample}"),
+            bai=final_index("{sample}"),
+            ref_fasta=ref("ref_fasta"),
+            intervals=ref("wgs_coverage_interval_list"),
+        output:
+            metrics=sample_path("{sample}", "qc", "{sample}.wgs_metrics"),
+        log:
+            sample_path("{sample}", "logs", "collect_wgs_metrics.log")
+        params:
+            command="CollectWgsMetrics",
+            read_length=opt("read_length", 250),
+        container:
+            cont("picard")
+        wrapper:
+            wrap("picard/collect_wgs_metrics/2.26.10")
 
-
-rule collect_raw_wgs_metrics:
-    """
-    计算 WGS 级别的原始QC指标
-    """
-    input:
-        bam=final_bam("{sample}"),
-        bai=final_index("{sample}"),
-        ref_fasta=ref("ref_fasta"),
-        intervals=ref("wgs_coverage_interval_list"),
-    output:
-        metrics=sample_path("{sample}", "qc", "{sample}.raw_wgs_metrics"),
-    log:
-        sample_path("{sample}", "logs", "collect_raw_wgs_metrics.log")
-    params:
-        command="CollectRawWgsMetrics",
-        read_length=opt("read_length", 250),
-    container:
-        cont("picard")
-    wrapper:
-        wrap("picard/collect_wgs_metrics/2.26.10")
+    rule collect_raw_wgs_metrics:
+        """
+        计算 WGS 级别的原始QC指标
+        """
+        input:
+            bam=final_bam("{sample}"),
+            bai=final_index("{sample}"),
+            ref_fasta=ref("ref_fasta"),
+            intervals=ref("wgs_coverage_interval_list"),
+        output:
+            metrics=sample_path("{sample}", "qc", "{sample}.raw_wgs_metrics"),
+        log:
+            sample_path("{sample}", "logs", "collect_raw_wgs_metrics.log")
+        params:
+            command="CollectRawWgsMetrics",
+            read_length=opt("read_length", 250),
+        container:
+            cont("picard")
+        wrapper:
+            wrap("picard/collect_wgs_metrics/2.26.10")

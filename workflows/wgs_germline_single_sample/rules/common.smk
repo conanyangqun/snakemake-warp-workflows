@@ -693,8 +693,14 @@ def all_outputs() -> List[str]:
             final_bam(sample),
             final_index(sample),
             final_vcf(sample),
-            sample_path(sample, "qc", sample + ".wgs_metrics"),
-            sample_path(sample, "qc", sample + ".raw_wgs_metrics"),
+        ])
+        # WGS 专属 QC 规则只在配置了覆盖区间时定义，输出列表必须同步。
+        if ref("wgs_coverage_interval_list"):
+            outputs.extend([
+                sample_path(sample, "qc", sample + ".wgs_metrics"),
+                sample_path(sample, "qc", sample + ".raw_wgs_metrics"),
+            ])
+        outputs.extend([
             sample_path(sample, "qc", sample + ".read_group.alignment_summary_metrics"),
             sample_path(sample, "qc", sample + ".aggregation.alignment_summary_metrics"),
             sample_path(sample, "qc", sample + ".read_group_checksum.md5"),
