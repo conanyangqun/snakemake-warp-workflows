@@ -4,10 +4,14 @@ output_dir: "results"
 reference_dir: "gs://gcp-public-data--broad-references/hg38/v0/"
 container_dir: ""
 
+references:
+  calling_interval_list: "exome_calling_regions.v1.interval_list"
+  evaluation_interval_list: "exome_evaluation_regions.v1.interval_list"
+
 # 通用参考资源与选项继承 WGS 流程的 config.yaml，这里只写 WES 差异项。
 wes_references:
-  target_interval_list: "whole_exome_illumina_coding_v1.Homo_sapiens_assembly38.targets.interval_list"
-  bait_interval_list: "whole_exome_illumina_coding_v1.Homo_sapiens_assembly38.baits.interval_list"
+  target_interval_list: "HybSelOligos/whole_exome_illumina_coding_v1/whole_exome_illumina_coding_v1.Homo_sapiens_assembly38.targets.interval_list"
+  bait_interval_list: "HybSelOligos/whole_exome_illumina_coding_v1/whole_exome_illumina_coding_v1.Homo_sapiens_assembly38.baits.interval_list"
   bait_set_name: "whole_exome_illumina_coding_v1"
 
 wes_options:

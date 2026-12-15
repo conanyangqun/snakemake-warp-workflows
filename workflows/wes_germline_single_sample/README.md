@@ -115,14 +115,13 @@ snakemake --use-singularity --cores 8 \
 
 WARP 的工程测试数据（`test_inputs/Plumbing/RP-929.NA12878.json`）：
 
-- uBAM：`gs://pd-test-storage-private/ExomeGermlineSingleSample/input/plumbing/RP-929.NA12878/HJ5LVADXX.1.downsampled.unmapped.bam`
-- 样本名：`NA12878 PLUMBING`，base name：`NA12878_PLUMBING`
-- calling / evaluation interval list：`exome_calling_regions.v1.interval_list`、`exome_evaluation_regions.v1.interval_list`
-- target / bait interval list（bait set `whole_exome_illumina_coding_v1`）：
-  - `gs://broad-references-private/HybSelOligos/whole_exome_illumina_coding_v1/whole_exome_illumina_coding_v1.Homo_sapiens_assembly38.targets.interval_list`
-  - `gs://broad-references-private/HybSelOligos/whole_exome_illumina_coding_v1/whole_exome_illumina_coding_v1.Homo_sapiens_assembly38.baits.interval_list`
-- 参考基因组与资源位于 `gs://gcp-public-data--broad-references/hg38/v0/`，包括 `Homo_sapiens_assembly38.fasta`（及 `.fai`、`.dict`、BWA 索引、`.alt`）、dbSNP、known indels 与污染资源。
-- 该测试数据 reads 主要位于 chr20，适合流程连通性检查；科学验证数据还包括 SynDip、NA19238、CEU 父母等（见本地 warp 仓库的 `test_inputs/test_data_overview.md`）。
+```
+gs://pd-test-storage-private/ExomeGermlineSingleSample/input/plumbing/RP-929.NA12878/HJ5LVADXX.1.downsampled.unmapped.bam
+gs://broad-references-private/HybSelOligos/whole_exome_illumina_coding_v1/whole_exome_illumina_coding_v1.Homo_sapiens_assembly38.targets.interval_list
+gs://broad-references-private/HybSelOligos/whole_exome_illumina_coding_v1/whole_exome_illumina_coding_v1.Homo_sapiens_assembly38.baits.interval_list
+```
+
+**无法获得上述仓库（私有）。从`gs://gatk-test-data/WARP-ExomeGermlineSingleSample`中获取NA12878的完整WES数据（带指纹VCF、baits区间），抽样20k数据**。
 
 本仓库的 `test/` 目录只包含零字节占位文件、测试配置和样本表（uBAM、双端 FASTQ、单端 FASTQ 各一例），用于不下载数据的 DAG 检查：
 
