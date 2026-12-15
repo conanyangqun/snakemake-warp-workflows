@@ -48,8 +48,8 @@ options:
   collect_gc_bias_metrics: false
 
 wes_references:
-  target_interval_list: "test/dummy/target.interval_list"
-  bait_interval_list: "test/dummy/bait.interval_list"
+  target_interval_list: "target.interval_list"
+  bait_interval_list: "bait.interval_list"
   bait_set_name: "whole_exome_illumina_coding_v1"
 
 wes_options:
@@ -64,4 +64,4 @@ containers:
   picard_python: "docker://conanyangqun/samtools-picard-bwa-python:1.25-0.7.19-3.5.0"
   samtools: "docker://conanyangqun/samtools-picard-bwa-python:1.25-0.7.19-3.5.0"
   python: "docker://conanyangqun/samtools-picard-bwa-python:1.25-0.7.19-3.5.0"
-  bedtools: "docker://us.gcr.io/broad-gotc-prod/bedtools:2.27.1"
+  bedtools: "docker://conanyangqun/bedtools-python:2.31.0"
