@@ -35,14 +35,14 @@ grep -vE '^@' {q(i.target_intervals)} |
 bedtools intersect -c -a {q(i.bed)} -b "$tmpdir/target.bed" |
     cut -f6 > "$tmpdir/overlap_counts.txt"
 
-restrict_to_overlaps() {{
+restrict_to_overlaps() {{{{
     WGS_FILE=$1
     EXOME_FILE=$2
     paste "$tmpdir/overlap_counts.txt" "$WGS_FILE" |
         grep -Ev '^0' |
         cut -f 2- > "$EXOME_FILE"
     echo "Generated $EXOME_FILE"
-}}
+}}}}
 
 restrict_to_overlaps {q(i.ud)} {q(o.ud)}
 restrict_to_overlaps {q(i.bed)} {q(o.bed)}
