@@ -18,4 +18,4 @@ wes_options:
   subset_contamination_resources: true
 
 containers:
-  bedtools: "docker://us.gcr.io/broad-gotc-prod/bedtools:2.27.1"
+  bedtools: "docker://conanyangqun/bedtools-python:2.31.0"
