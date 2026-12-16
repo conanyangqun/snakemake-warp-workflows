@@ -14,7 +14,7 @@ def run_shell(cmd: str) -> None:
 # 后续考虑多样本共享ref缓存
 
 q = shlex.quote
-cram_vesion = snakemake.params.get("cram_version", '3.1')
+cram_version = snakemake.params.get("cram_version", '3.1')
 cmd = f"""
 set -e
 set -o pipefail
