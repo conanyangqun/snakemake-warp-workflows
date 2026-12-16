@@ -11,6 +11,8 @@ if opt("output_cram", True):
             cram=cram_path("{sample}"),
             crai=cram_path("{sample}") + ".crai",
             md5=cram_path("{sample}") + ".md5",
+        params:
+            cram_version="3.0", # picard 2.26.10不支持cram v3.1
         log:
             sample_path("{sample}", "logs", "bam_to_cram.log")
         container:

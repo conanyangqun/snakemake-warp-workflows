@@ -1,7 +1,11 @@
+import csv
+import glob
+import os
 import re
 from typing import Any, Dict, List, Optional, Sequence, Union
 
-WRAPPER_ROOT = os.path.abspath(os.path.join(WORKFLOW_DIR, "..", "..", "wrappers"))
+SHARED_WORKFLOW_DIR = os.path.abspath(str(workflow.included_stack[0].get_basedir()))
+WRAPPER_ROOT = os.path.abspath(os.path.join(SHARED_WORKFLOW_DIR, "..", "..", "wrappers"))
 RUNDIR = os.getcwd()
 
 
@@ -49,7 +53,8 @@ def opt(key: str, default: Any = None) -> Any:
     Returns:
         Any: 选项值；未配置时返回 ``default``。
     """
-    return config["options"].get(key, default)
+    # 命令行 --config key=value 写入顶层键，优先于 options 中的默认值。
+    return config.get(key, config["options"].get(key, default))
 
 
 def expand_env(value: Any) -> str:
@@ -462,6 +467,17 @@ def contamination_file(sample: str) -> str:
     return sample_path(sample, "qc", sample + ".contamination.txt")
 
 
+def contamination_resources(wildcards: Any) -> List[str]:
+    """
+    返回污染估计使用的 UD/bed/mu 资源路径，供 WES 覆盖。
+    """
+    return [
+        ref("contamination_sites_ud"),
+        ref("contamination_sites_bed"),
+        ref("contamination_sites_mu"),
+    ]
+
+
 def hc_vcf(sample: str, index: str) -> str:
     """返回单个变异检测分片的 (g)VCF 路径。
 
@@ -677,8 +693,14 @@ def all_outputs() -> List[str]:
             final_bam(sample),
             final_index(sample),
             final_vcf(sample),
-            sample_path(sample, "qc", sample + ".wgs_metrics"),
-            sample_path(sample, "qc", sample + ".raw_wgs_metrics"),
+        ])
+        # WGS 专属 QC 规则只在配置了覆盖区间时定义，输出列表必须同步。
+        if ref("wgs_coverage_interval_list"):
+            outputs.extend([
+                sample_path(sample, "qc", sample + ".wgs_metrics"),
+                sample_path(sample, "qc", sample + ".raw_wgs_metrics"),
+            ])
+        outputs.extend([
             sample_path(sample, "qc", sample + ".read_group.alignment_summary_metrics"),
             sample_path(sample, "qc", sample + ".aggregation.alignment_summary_metrics"),
             sample_path(sample, "qc", sample + ".read_group_checksum.md5"),

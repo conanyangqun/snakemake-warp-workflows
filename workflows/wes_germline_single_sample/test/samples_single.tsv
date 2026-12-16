@@ -1,0 +1,2 @@
+sample_id	input_type	ubam	fq1	fq2	library	platform_unit	platform	sample_name	rg_id
+sampleB	fastq		sampleB/R1.fq.gz	sampleB/R2.fq.gz	libB	PU-B	illumina	sampleB	rgB

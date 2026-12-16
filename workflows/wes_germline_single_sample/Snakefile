@@ -1,0 +1,30 @@
+import os
+
+shell.executable("bash")
+
+WORKFLOW_DIR = workflow.basedir
+WGS_DIR = os.path.abspath(os.path.join(WORKFLOW_DIR, "..", "wgs_germline_single_sample")) # WGS目录
+configfile: os.path.join(WGS_DIR, "config.yaml") # 导入WGS的配置文件
+configfile: os.path.join(WORKFLOW_DIR, "config.yaml") # 导入WES的配置文件
+
+include: os.path.join(WORKFLOW_DIR, "rules", "common.wes.smk")
+
+# 导入WGS下的rules
+include: os.path.join(WGS_DIR, "rules", "common.smk")
+include: os.path.join(WGS_DIR, "rules", "preprocessing.smk")
+include: os.path.join(WGS_DIR, "rules", "alignment.smk")
+include: os.path.join(WGS_DIR, "rules", "bqsr.smk")
+include: os.path.join(WGS_DIR, "rules", "qc.smk")
+include: os.path.join(WGS_DIR, "rules", "variant_calling.smk")
+include: os.path.join(WGS_DIR, "rules", "cram.smk")
+
+# 导入WES下的特有rules
+include: os.path.join(WORKFLOW_DIR, "rules", "wes_qc.smk")
+include: os.path.join(WORKFLOW_DIR, "rules", "wes_outputs.smk")
+
+
+rule all:
+    input:
+        wes_all_outputs()
+    log:
+        os.path.join(OUT, "logs", "all.log")
