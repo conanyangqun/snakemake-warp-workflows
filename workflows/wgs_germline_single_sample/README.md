@@ -54,11 +54,13 @@ results/<sample>/
 
 | 列 | 说明 |
 | --- | --- |
-| `sample_id` | 样本 ID，唯一，结果目录名 |
+| `sample_id` | 样本 ID 与结果目录名；允许重复，相同 ID 的多行合并为同一样本 |
 | `input_type` | `ubam` 或 `fastq` |
 | `ubam` | `ubam` 模式下的 uBAM 路径，多个用 `;` 分隔 |
 | `fq1` / `fq2` | `fastq` 模式下的 R1/R2 路径；`fq2` 为空表示单端；多个文件用 `;` 一一对应 |
 | `library`、`platform_unit`、`platform`、`sample_name`、`rg_id` | FASTQ 转 uBAM 时的 read group 信息；缺省分别使用样本 ID、样本 ID、`illumina`、样本 ID、样本 ID |
+
+相同 `sample_id` 的多行视为同一个样本：各行以及单行内分号分隔的 uBAM / FASTQ 都作为该样本的输入单元，合并比对后统一输出至 `results/<sample>/`。同一标本的 FASTQ 单元若 `rg_id` 或 `platform_unit` 重复，会自动追加 `_2`、`_3` 等后缀保证 read group 唯一；同一 `sample_id` 的各行建议使用一致的 `sample_name`（read group 的 SM 标签）。
 
 样本表中的相对路径以 `input_dir` 为基准；`input_dir` 未设置时以样本表所在目录为基准。配置中的 `samples` 可以是绝对路径；相对路径会先按运行工作目录解析，找不到时再回退到流程目录，因此从任意工作目录运行都可以。
 
@@ -125,7 +127,7 @@ gs://broad-public-datasets/NA12878_downsampled_for_testing/unmapped/H06JUADXX130
 
 参考基因组与资源位于公共桶 `gs://gcp-public-data--broad-references/hg38/v0/`，包括 `Homo_sapiens_assembly38.fasta`（及 `.fai`/`.dict`/BWA 索引/`.alt`）、`Homo_sapiens_assembly38.dbsnp138.vcf.gz`、`wgs_calling_regions.hg38.interval_list`、`wgs_coverage_regions.hg38.interval_list` 等。小数据量测试可设置 `check_contamination=false`、`cross_check_fingerprints=false`。
 
-本仓库的 `test/` 目录仅包含零字节占位文件和一个测试样本表（uBAM、双端 FASTQ、单端 FASTQ 各一例），用于在不下载数据的情况下检查 DAG：
+本仓库的 `test/` 目录仅包含零字节占位文件和一个测试样本表（uBAM、双端 FASTQ、单端 FASTQ 各一例，并包含一行重复的 `sampleA` 用于验证同一样本合并输入），用于在不下载数据的情况下检查 DAG：
 
 ```bash
 cd /tmp

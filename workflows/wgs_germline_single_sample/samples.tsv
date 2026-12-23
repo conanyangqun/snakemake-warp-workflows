@@ -1,3 +1,5 @@
 # sample_id  input_type  ubam                       fq1              fq2              library  platform_unit  platform  sample_name  rg_id
 # NA12878    ubam        data/NA12878/unmapped.bam                                    lib1     PU1            illumina  NA12878      rg1
 # NA12878_fq fastq                   data/NA12878_fq/R1.fq.gz  data/NA12878_fq/R2.fq.gz  lib1     PU2            illumina  NA12878_fq   rg2
+# 相同 sample_id 的多行会合并为同一样本，例如 NA12878 同时提供 uBAM 与 FASTQ：
+# NA12878    fastq                   data/NA12878_fq/R1.fq.gz  data/NA12878_fq/R2.fq.gz  lib1     PU2            illumina  NA12878      rg2
