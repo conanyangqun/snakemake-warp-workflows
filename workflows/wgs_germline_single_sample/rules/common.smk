@@ -149,6 +149,11 @@ CONTAINER_DIR = resolve_fallback(config.get("container_dir"), RUNDIR, WORKFLOW_D
 def read_samples(path: str) -> Dict[str, Dict[str, List[Dict[str, Any]]]]:
     """读取样本表，解析 uBAM/FASTQ 输入并规范化每个样本的输入单元。
 
+    相同 ``sample_id`` 的多行视为同一个样本：各行（以及单行内分号分隔的多个
+    文件）提供的 uBAM/FASTQ 都会合并为该样本的输入单元，一起比对、合并和
+    后续分析。合并后重复的 FASTQ read group / platform_unit 会自动追加后缀
+    以保证同一标本内唯一。
+
     Args:
         path (str): 样本表路径，制表符分隔，以 ``#`` 开头的行会被忽略。
 
@@ -157,8 +162,8 @@ def read_samples(path: str) -> Dict[str, Dict[str, List[Dict[str, Any]]]]:
         ``units`` 的字典为值的样本配置；每个 unit 描述一个 uBAM 或 FASTQ 读段组。
 
     Raises:
-        ValueError: 样本 ID 重复、FASTQ 输入缺少 fq1、fq1/fq2 数量不一致、
-            input_type 未知或样本表为空时抛出。
+        ValueError: FASTQ 输入缺少 fq1、fq1/fq2 数量不一致、input_type 未知、
+            某行没有输入文件或样本表为空时抛出。
     """
     with open(path) as handle:
         rows = list(
@@ -172,13 +177,11 @@ def read_samples(path: str) -> Dict[str, Dict[str, List[Dict[str, Any]]]]:
         sample_id = (row.get("sample_id") or "").strip()
         if not sample_id:
             continue
-        if sample_id in samples:
-            raise ValueError("duplicated sample_id in sample sheet: " + sample_id)
         input_type = (row.get("input_type") or "").strip().lower()
         units: List[Dict[str, Any]] = []
         if input_type == "ubam":
-            for path in split_values(row.get("ubam")):
-                units.append({"type": "ubam", "path": resolve(path, INPUT_DIR)})
+            for ubam_path in split_values(row.get("ubam")):
+                units.append({"type": "ubam", "path": resolve(ubam_path, INPUT_DIR)})
         elif input_type == "fastq":
             fq1 = split_values(row.get("fq1"))
             fq2 = split_values(row.get("fq2"))
@@ -206,9 +209,33 @@ def read_samples(path: str) -> Dict[str, Dict[str, List[Dict[str, Any]]]]:
             raise ValueError("sample %s: unknown input_type %s" % (sample_id, input_type))
         if not units:
             raise ValueError("sample %s: no input files" % sample_id)
-        samples[sample_id] = {"units": units}
+        samples.setdefault(sample_id, {"units": []})["units"].extend(units)
     if not samples:
         raise ValueError("no samples found in " + path)
+
+    # 同一标本的多行 FASTQ 可能沿用相同的 rg_id / platform_unit（含默认值），
+    # 按单元出现顺序追加后缀去重，避免合并 BAM 时出现重复 read group。
+    for sample in samples.values():
+        used_rg_ids = set()
+        used_platform_units = set()
+        for unit in sample["units"]:
+            if unit["type"] != "fastq":
+                continue
+            rg_id = unit["rg_id"]
+            platform_unit = unit["platform_unit"]
+            if rg_id in used_rg_ids or platform_unit in used_platform_units:
+                index = 2
+                while (
+                    "%s_%d" % (rg_id, index) in used_rg_ids
+                    or "%s_%d" % (platform_unit, index) in used_platform_units
+                ):
+                    index += 1
+                rg_id = "%s_%d" % (rg_id, index)
+                platform_unit = "%s_%d" % (platform_unit, index)
+                unit["rg_id"] = rg_id
+                unit["platform_unit"] = platform_unit
+            used_rg_ids.add(rg_id)
+            used_platform_units.add(platform_unit)
     return samples
 
 def flag(key: str, default: bool = False) -> bool:
