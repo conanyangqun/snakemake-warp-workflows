@@ -1,0 +1,20 @@
+import os
+
+shell.executable("bash")
+
+WORKFLOW_DIR = os.path.abspath(workflow.basedir)
+WRAPPER_ROOT = os.path.abspath(os.path.join(WORKFLOW_DIR, "..", "..", "wrappers"))
+configfile: os.path.join(WORKFLOW_DIR, "config.yaml")
+
+include: os.path.join(WORKFLOW_DIR, "rules", "common.smk")
+include: os.path.join(WORKFLOW_DIR, "rules", "subset_and_r1.smk")
+include: os.path.join(WORKFLOW_DIR, "rules", "self_ref.smk")
+include: os.path.join(WORKFLOW_DIR, "rules", "align_and_call_r2.smk")
+include: os.path.join(WORKFLOW_DIR, "rules", "liftover_and_qc.smk")
+
+
+rule all:
+    input:
+        all_outputs()
+    log:
+        os.path.join(OUT, "logs", "all.log")

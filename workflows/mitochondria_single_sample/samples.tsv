@@ -1,0 +1,4 @@
+# sample_id	bam	bai	sample_name
+# NA12878	data/NA12878/wgs_aligned.bam			NA12878
+# NA12878_cram	data/NA12878/wgs_aligned.cram	data/NA12878/wgs_aligned.cram.crai	NA12878_cram
+# 每个样本一行；bai 留空时自动推导为 <bam>.bai 或 <bam>.crai
