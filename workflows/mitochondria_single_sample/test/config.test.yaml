@@ -1,0 +1,55 @@
+samples: "test/samples.tsv"
+input_dir: "test/data"
+output_dir: "test_results"
+reference_dir: "test/dummy"
+scripts_dir: "test/dummy"
+container_dir: ""
+
+references:
+  ref_fasta: "ref.fasta"
+  ref_fasta_index: "ref.fasta.fai"
+  ref_dict: "ref.dict"
+  mt_fasta: "mt.fasta"
+  mt_fasta_index: "mt.fasta.fai"
+  mt_dict: "mt.dict"
+  mt_interval_list: "mt.interval_list"
+  nuc_interval_list: "nuc.interval_list"
+  blacklisted_sites: "blacklisted.bed"
+  blacklisted_sites_index: "blacklisted.bed.idx"
+  control_region_shifted_reference_interval_list: "control_region_shifted.interval_list"
+  non_control_region_interval_list: "non_control_region.interval_list"
+
+scripts:
+  hail_liftover: "fix_liftover.py"
+  fa_renaming_script: "compatibilify_fa_intervals_consensus.R"
+  check_variant_bounds_script: "check_variant_bounds.R"
+  check_hom_overlap_script: "check_overlapping_homoplasmies.R"
+  json_tools: "jsontools.py"
+
+options:
+  force_manual_download: false
+  requester_pays_project: ""
+  printreads_extra_args: ""
+  printreads_mem: 4
+  max_read_length: 151
+  coverage_cap: 100000
+  skip_restore_hardclips: false
+  n_shift: 8000
+  n_cpu_subsetbam: 1
+  n_cpu_bwa: 2
+  use_haplotype_caller_nucdna: true
+  haplotype_caller_nucdna_dp_lower_bound: 10
+  m2_extra_args: ""
+  m2_filter_extra_args: ""
+  vaf_filter_threshold: null
+  f_score_beta: null
+  verifyBamID: null
+  compress_output_vcf: false
+  compute_numt_coverage: false
+
+containers:
+  gatk: "docker://us.gcr.io/broad-gatk/gatk:4.2.6.0"
+  gatk_samtools: "docker://rahulg603/gatk_samtools_docker"
+  genomes_cloud: "docker://us.gcr.io/broad-gotc-prod/genomes-in-the-cloud:2.4.2-1552931386"
+  ucsc: "docker://rahulg603/ucsc_docker"
+  haplochecker: "docker://rahulg603/haplochecker_docker"
