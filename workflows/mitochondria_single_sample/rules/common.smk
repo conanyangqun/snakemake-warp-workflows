@@ -402,6 +402,12 @@ def stage_paths(sample: str) -> Dict[str, str]:
         "r1_split_vcf_idx": os.path.join(r1, s + ".split.vcf.idx"),
         "r1_contamination": os.path.join(qc, s + ".contamination.txt"),
         # Round 1 nuc DNA
+        "r1_nuc_raw_vcf": os.path.join(r1, s + ".nuc.raw.vcf"),
+        "r1_nuc_raw_vcf_idx": os.path.join(r1, s + ".nuc.raw.vcf.idx"),
+        "r1_nuc_raw_vcf_stats": os.path.join(r1, s + ".nuc.raw.vcf.stats"),
+        "r1_nuc_filtered_vcf": os.path.join(r1, s + ".nuc.vcf"),
+        "r1_nuc_filtered_vcf_idx": os.path.join(r1, s + ".nuc.vcf.idx"),
+        "r1_nuc_bamout": os.path.join(r1, s + ".nuc.bamout.bam"),
         "r1_nuc_pass_vcf": os.path.join(r1, s + ".nuc.pass.vcf"),
         "r1_nuc_pass_vcf_idx": os.path.join(r1, s + ".nuc.pass.vcf.idx"),
         "r1_nuc_split_vcf": os.path.join(r1, s + ".nuc.pass.split.vcf"),
@@ -444,6 +450,12 @@ def stage_paths(sample: str) -> Dict[str, str]:
         ),
         "blacklisted_sites_index_self": os.path.join(
             self_ref_dir(s), bl_ib + "." + s + ".liftedOver.bed.idx"
+        ),
+        "chain_swap_rejected": os.path.join(
+            self_ref_dir(s), bl_ib + "." + s + ".liftedOverRejects.unmapped"
+        ),
+        "nuc_to_ref_chain": os.path.join(
+            self_ref_dir(s), s + "_nuc_to_reference.chain"
         ),
         "nuc_interval_list_self": os.path.join(
             self_ref_dir(s), "nuc_self_to_ref" + ".SelfRefLiftover.interval_list"
@@ -504,6 +516,24 @@ def stage_paths(sample: str) -> Dict[str, str]:
         "numt_table_new_self_shifted": os.path.join(numt, "self_post_realignment_shifted.tsv"),
         "numt_joined_coverage": os.path.join(numt, s + ".nuc.appended.liftedOver.tsv.bgz"),
     }
+
+
+WILDCARD_PATHS = stage_paths("{sample}")
+
+
+def outp(key: str) -> str:
+    """返回含 ``{sample}`` 通配符的输出路径模板，供 rule 的 ``output:`` 指令使用。
+
+    Snakemake 仅允许在 ``input:`` / ``params:`` 中使用函数，``output:`` 必须是
+    可由通配符静态解析的路径字符串，因此这里预先用 ``"{sample}"`` 构造模板。
+
+    Args:
+        key (str): ``stage_paths`` 返回字典中的逻辑文件名键。
+
+    Returns:
+        str: 含 ``{sample}`` 通配符的绝对路径模板。
+    """
+    return WILDCARD_PATHS[key]
 
 
 def all_outputs() -> List[str]:

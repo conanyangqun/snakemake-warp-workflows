@@ -29,11 +29,11 @@ rule align_to_mt_reg_shifted_and_metrics:
         mt_interval_list=lambda w: p(w)["mt_interval_list_self"],
     output:
         directory(align_r2_out("{sample}")),
-        duplicate_metrics=lambda w: p(w)["r2_duplicate_metrics"],
-        wgs_metrics=lambda w: p(w)["r2_wgs_metrics"],
-        theoretical_sensitivity=lambda w: p(w)["r2_theoretical_sensitivity"],
-        mean_coverage=lambda w: p(w)["r2_mean_coverage"],
-        median_coverage=lambda w: p(w)["r2_median_coverage"],
+        duplicate_metrics=outp("r2_duplicate_metrics"),
+        wgs_metrics=outp("r2_wgs_metrics"),
+        theoretical_sensitivity=outp("r2_theoretical_sensitivity"),
+        mean_coverage=outp("r2_mean_coverage"),
+        median_coverage=outp("r2_median_coverage"),
     log:
         log_path("{sample}", "align_to_mt_reg_shifted_and_metrics.log")
     threads: int(opt("n_cpu_bwa", 2))
@@ -73,14 +73,14 @@ rule call_mt_and_shifted:
         shifted_force_call_vcf_idx=lambda w: p(w)["force_call_vcf_shifted_idx"],
         mean_coverage_file=lambda w: p(w)["r2_mean_coverage"],
     output:
-        raw_vcf=lambda w: p(w)["r2_raw_vcf"],
-        raw_vcf_idx=lambda w: p(w)["r2_raw_vcf_idx"],
-        stats=lambda w: p(w)["r2_stats"],
-        shifted_raw_vcf=lambda w: p(w)["r2_shifted_raw_vcf"],
-        shifted_raw_vcf_idx=lambda w: p(w)["r2_shifted_raw_vcf_idx"],
-        shifted_stats=lambda w: p(w)["r2_shifted_stats"],
-        bamout=lambda w: p(w)["r2_bamout"],
-        shifted_bamout=lambda w: p(w)["r2_shifted_bamout"],
+        raw_vcf=outp("r2_raw_vcf"),
+        raw_vcf_idx=outp("r2_raw_vcf_idx"),
+        stats=outp("r2_stats"),
+        shifted_raw_vcf=outp("r2_shifted_raw_vcf"),
+        shifted_raw_vcf_idx=outp("r2_shifted_raw_vcf_idx"),
+        shifted_stats=outp("r2_shifted_stats"),
+        bamout=outp("r2_bamout"),
+        shifted_bamout=outp("r2_shifted_bamout"),
     log:
         log_path("{sample}", "call_mt_and_shifted.log")
     params:
@@ -118,12 +118,12 @@ rule liftover_combine_merge_filter_contam_split:
         mean_het_major=lambda w: p(w)["r1_mean_het_major"],
         mean_het_minor=lambda w: p(w)["r1_mean_het_minor"],
     output:
-        filtered_vcf=lambda w: p(w)["r2_vcf"],
-        filtered_vcf_idx=lambda w: p(w)["r2_vcf_idx"],
-        split_vcf=lambda w: p(w)["r2_split_vcf"],
-        split_vcf_index=lambda w: p(w)["r2_split_vcf_idx"],
-        contamination=lambda w: p(w)["r2_contamination"],
-        number_failed=lambda w: p(w)["r2_number_failed"],
+        filtered_vcf=outp("r2_vcf"),
+        filtered_vcf_idx=outp("r2_vcf_idx"),
+        split_vcf=outp("r2_split_vcf"),
+        split_vcf_index=outp("r2_split_vcf_idx"),
+        contamination=outp("r2_contamination"),
+        number_failed=outp("r2_number_failed"),
     log:
         log_path("{sample}", "liftover_combine_merge_filter_contam_split.log")
     params:

@@ -83,8 +83,8 @@ rule liftover_self_and_collect_outputs:
         mtdna_consensus_overlaps_file=lambda w: p(w)["mtdna_consensus_overlaps"],
         nuc_consensus_overlaps_file=lambda w: p(w)["nuc_consensus_overlaps"],
     output:
-        reference_coverage=lambda w: p(w)["final_base_level_coverage_metrics"],
-        table=lambda w: p(w)["diagnostic_statistics"],
+        reference_coverage=outp("final_base_level_coverage_metrics"),
+        table=outp("diagnostic_statistics"),
     log:
         log_path("{sample}", "liftover_self_and_collect_outputs.log")
     params:
@@ -122,9 +122,9 @@ if flag("compute_numt_coverage", False):
             self_shifted_fasta_index=lambda w: p(w)["mt_andNuc_shifted_self_index"],
             self_shifted_dict=lambda w: p(w)["mt_andNuc_shifted_self_dict"],
         output:
-            table_old_ref=lambda w: p(w)["numt_table_old_ref"],
-            table_new_self=lambda w: p(w)["numt_table_new_self"],
-            table_new_self_shifted=lambda w: p(w)["numt_table_new_self_shifted"],
+            table_old_ref=outp("numt_table_old_ref"),
+            table_new_self=outp("numt_table_new_self"),
+            table_new_self_shifted=outp("numt_table_new_self_shifted"),
         log:
             log_path("{sample}", "nuc_coverage_at_every_base.log")
         container:
@@ -142,7 +142,7 @@ if flag("compute_numt_coverage", False):
             self_table_shifted=lambda w: p(w)["numt_table_new_self_shifted"],
             chain=lambda w: p(w)["nuc_self_to_ref_chain"],
         output:
-            reference_coverage=lambda w: p(w)["numt_joined_coverage"],
+            reference_coverage=outp("numt_joined_coverage"),
         log:
             log_path("{sample}", "liftover_and_join_coverage.log")
         params:

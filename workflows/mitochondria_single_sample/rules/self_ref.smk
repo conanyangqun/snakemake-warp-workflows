@@ -27,9 +27,9 @@ rule produce_self_reference:
         check_hom_overlap_script=script("check_hom_overlap_script"),
     output:
         directory(self_ref_out("{sample}")),
-        nuc_variants_dropped=lambda w: p(w)["nuc_variants_dropped"],
-        mtdna_consensus_overlaps=lambda w: p(w)["mtdna_consensus_overlaps"],
-        nuc_consensus_overlaps=lambda w: p(w)["nuc_consensus_overlaps"],
+        nuc_variants_dropped=outp("nuc_variants_dropped"),
+        mtdna_consensus_overlaps=outp("mtdna_consensus_overlaps"),
+        nuc_consensus_overlaps=outp("nuc_consensus_overlaps"),
     log:
         log_path("{sample}", "produce_self_reference.log")
     params:
@@ -53,16 +53,10 @@ rule chain_swap_liftover_bed:
         input_bed=ref("blacklisted_sites"),
         input_bed_index=ref("blacklisted_sites_index"),
     output:
-        chain=lambda w: p(w)["self_to_ref_chain"],
-        transformed_bed=lambda w: p(w)["blacklisted_sites_self"],
-        transformed_bed_index=lambda w: p(w)["blacklisted_sites_index_self"],
-        rejected=lambda w: os.path.join(
-            self_ref_dir(w.sample),
-            os.path.basename(ref("blacklisted_sites") or "blacklisted.bed").replace(".bed", "")
-            + "."
-            + SAMPLES[w.sample]["sample_name"]
-            + ".liftedOverRejects.unmapped",
-        ),
+        chain=outp("self_to_ref_chain"),
+        transformed_bed=outp("blacklisted_sites_self"),
+        transformed_bed_index=outp("blacklisted_sites_index_self"),
+        rejected=outp("chain_swap_rejected"),
     log:
         log_path("{sample}", "chain_swap_liftover_bed.log")
     params:
@@ -84,7 +78,7 @@ if flag("compute_numt_coverage", False):
             input_intervals=ref("nuc_interval_list"),
             target_dict=lambda w: p(w)["mt_andNuc_self_dict"],
         output:
-            lifted_intervals=lambda w: p(w)["nuc_interval_list_self"],
+            lifted_intervals=outp("nuc_interval_list_self"),
         log:
             log_path("{sample}", "create_span_nuc_intervals.log")
         params:
@@ -102,7 +96,7 @@ if flag("compute_numt_coverage", False):
             input_intervals=ref("nuc_interval_list"),
             target_dict=lambda w: p(w)["mt_andNuc_shifted_self_dict"],
         output:
-            lifted_intervals=lambda w: p(w)["nuc_interval_list_shifted_self"],
+            lifted_intervals=outp("nuc_interval_list_shifted_self"),
         log:
             log_path("{sample}", "create_span_nuc_intervals_shifted.log")
         params:
@@ -119,9 +113,7 @@ if flag("compute_numt_coverage", False):
         input:
             source_chain=lambda w: p(w)["ref_to_self_nuc_chain"],
         output:
-            chain=lambda w: os.path.join(
-                self_ref_dir(w.sample), SAMPLES[w.sample]["sample_name"] + "_nuc_to_reference.chain"
-            ),
+            chain=outp("nuc_to_ref_chain"),
         log:
             log_path("{sample}", "chain_swap_nuc.log")
         params:
@@ -137,12 +129,10 @@ if flag("compute_numt_coverage", False):
         将核 DNA chain 文件块平移到 0 起点
         """
         input:
-            source_chain=lambda w: os.path.join(
-                self_ref_dir(w.sample), SAMPLES[w.sample]["sample_name"] + "_nuc_to_reference.chain"
-            ),
+            source_chain=lambda w: p(w)["nuc_to_ref_chain"],
             ref_intervals=ref("nuc_interval_list"),
         output:
-            chain=lambda w: p(w)["nuc_self_to_ref_chain"],
+            chain=outp("nuc_self_to_ref_chain"),
         log:
             log_path("{sample}", "move_chain_to_zero.log")
         container:

@@ -21,15 +21,15 @@ rule subset_bam_to_chrm_and_revert:
         mt_interval_list=ref("mt_interval_list"),
         nuc_interval_list=ref("nuc_interval_list"),
     output:
-        bam=lambda w: p(w)["subset_bam"],
-        bai=lambda w: p(w)["subset_bai"],
-        unmapped_bam=lambda w: p(w)["subset_unmapped_bam"],
-        duplicate_metrics=lambda w: p(w)["subset_duplicate_metrics"],
-        wgs_metrics=lambda w: p(w)["subset_wgs_metrics"],
-        theoretical_sensitivity=lambda w: p(w)["subset_theoretical_sensitivity"],
-        reads_dropped=lambda w: p(w)["reads_dropped"],
-        mean_coverage=lambda w: p(w)["mean_coverage"],
-        median_coverage=lambda w: p(w)["median_coverage"],
+        bam=outp("subset_bam"),
+        bai=outp("subset_bai"),
+        unmapped_bam=outp("subset_unmapped_bam"),
+        duplicate_metrics=outp("subset_duplicate_metrics"),
+        wgs_metrics=outp("subset_wgs_metrics"),
+        theoretical_sensitivity=outp("subset_theoretical_sensitivity"),
+        reads_dropped=outp("reads_dropped"),
+        mean_coverage=outp("mean_coverage"),
+        median_coverage=outp("median_coverage"),
     log:
         log_path("{sample}", "subset_bam_to_chrm_and_revert.log")
     params:
@@ -61,11 +61,11 @@ if flag("use_haplotype_caller_nucdna", True):
             ref_dict=ref("ref_dict"),
             nuc_interval_list=ref("nuc_interval_list"),
         output:
-            pass_vcf=lambda w: p(w)["r1_nuc_pass_vcf"],
-            pass_vcf_index=lambda w: p(w)["r1_nuc_pass_vcf_idx"],
-            split_vcf=lambda w: p(w)["r1_nuc_split_vcf"],
-            split_vcf_index=lambda w: p(w)["r1_nuc_split_vcf_idx"],
-            post_filt_vars=lambda w: p(w)["r1_nuc_variants_pass"],
+            pass_vcf=outp("r1_nuc_pass_vcf"),
+            pass_vcf_index=outp("r1_nuc_pass_vcf_idx"),
+            split_vcf=outp("r1_nuc_split_vcf"),
+            split_vcf_index=outp("r1_nuc_split_vcf_idx"),
+            post_filt_vars=outp("r1_nuc_variants_pass"),
         log:
             log_path("{sample}", "call_nuc_hc.log")
         params:
@@ -99,17 +99,17 @@ else:
             blacklisted_sites=ref("blacklisted_sites"),
             blacklisted_sites_index=ref("blacklisted_sites_index"),
         output:
-            raw_vcf=lambda w: os.path.join(r1_dir(w.sample), w.sample + ".nuc.raw.vcf"),
-            raw_vcf_idx=lambda w: os.path.join(r1_dir(w.sample), w.sample + ".nuc.raw.vcf.idx"),
-            raw_vcf_stats=lambda w: os.path.join(r1_dir(w.sample), w.sample + ".nuc.raw.vcf.stats"),
-            filtered_vcf=lambda w: os.path.join(r1_dir(w.sample), w.sample + ".nuc.vcf"),
-            filtered_vcf_idx=lambda w: os.path.join(r1_dir(w.sample), w.sample + ".nuc.vcf.idx"),
-            pass_vcf=lambda w: p(w)["r1_nuc_pass_vcf"],
-            pass_vcf_index=lambda w: p(w)["r1_nuc_pass_vcf_idx"],
-            post_filt_vars=lambda w: p(w)["r1_nuc_variants_pass"],
-            split_vcf=lambda w: p(w)["r1_nuc_split_vcf"],
-            split_vcf_index=lambda w: p(w)["r1_nuc_split_vcf_idx"],
-            bamout=lambda w: os.path.join(r1_dir(w.sample), w.sample + ".nuc.bamout.bam"),
+            raw_vcf=outp("r1_nuc_raw_vcf"),
+            raw_vcf_idx=outp("r1_nuc_raw_vcf_idx"),
+            raw_vcf_stats=outp("r1_nuc_raw_vcf_stats"),
+            filtered_vcf=outp("r1_nuc_filtered_vcf"),
+            filtered_vcf_idx=outp("r1_nuc_filtered_vcf_idx"),
+            pass_vcf=outp("r1_nuc_pass_vcf"),
+            pass_vcf_index=outp("r1_nuc_pass_vcf_idx"),
+            post_filt_vars=outp("r1_nuc_variants_pass"),
+            split_vcf=outp("r1_nuc_split_vcf"),
+            split_vcf_index=outp("r1_nuc_split_vcf_idx"),
+            bamout=outp("r1_nuc_bamout"),
         log:
             log_path("{sample}", "call_nuc_m2.log")
         params:
@@ -146,13 +146,13 @@ rule run_m2_initial_filter_split:
         blacklisted_sites_index=ref("blacklisted_sites_index"),
         mean_coverage_file=lambda w: p(w)["mean_coverage"],
     output:
-        raw_vcf=lambda w: p(w)["r1_mt_raw_vcf"],
-        raw_vcf_idx=lambda w: p(w)["r1_mt_raw_vcf_idx"],
-        stats=lambda w: p(w)["r1_mt_stats"],
-        filtered_vcf=lambda w: p(w)["r1_mt_filtered_vcf"],
-        filtered_vcf_idx=lambda w: p(w)["r1_mt_filtered_vcf_idx"],
-        vcf_for_haplochecker=lambda w: p(w)["r1_mt_vcf_for_haplochecker"],
-        bamout=lambda w: p(w)["r1_mt_bamout"],
+        raw_vcf=outp("r1_mt_raw_vcf"),
+        raw_vcf_idx=outp("r1_mt_raw_vcf_idx"),
+        stats=outp("r1_mt_stats"),
+        filtered_vcf=outp("r1_mt_filtered_vcf"),
+        filtered_vcf_idx=outp("r1_mt_filtered_vcf_idx"),
+        vcf_for_haplochecker=outp("r1_mt_vcf_for_haplochecker"),
+        bamout=outp("r1_mt_bamout"),
     log:
         log_path("{sample}", "run_m2_initial_filter_split.log")
     params:
@@ -180,12 +180,12 @@ rule get_contamination:
         vcf=lambda w: p(w)["r1_mt_vcf_for_haplochecker"],
         mean_coverage_file=lambda w: p(w)["mean_coverage"],
     output:
-        contamination_file=lambda w: p(w)["r1_contamination_output"],
-        has_contamination=lambda w: p(w)["r1_has_contamination"],
-        major_hg=lambda w: p(w)["r1_major_hg"],
-        minor_hg=lambda w: p(w)["r1_minor_hg"],
-        mean_het_major=lambda w: p(w)["r1_mean_het_major"],
-        mean_het_minor=lambda w: p(w)["r1_mean_het_minor"],
+        contamination_file=outp("r1_contamination_output"),
+        has_contamination=outp("r1_has_contamination"),
+        major_hg=outp("r1_major_hg"),
+        minor_hg=outp("r1_minor_hg"),
+        mean_het_major=outp("r1_mean_het_major"),
+        mean_het_minor=outp("r1_mean_het_minor"),
     log:
         log_path("{sample}", "get_contamination.log")
     params:
@@ -213,11 +213,11 @@ rule m2_filter_contamination_split:
         mean_het_major=lambda w: p(w)["r1_mean_het_major"],
         mean_het_minor=lambda w: p(w)["r1_mean_het_minor"],
     output:
-        filtered_vcf=lambda w: p(w)["r1_vcf"],
-        filtered_vcf_idx=lambda w: p(w)["r1_vcf_idx"],
-        split_vcf=lambda w: p(w)["r1_split_vcf"],
-        split_vcf_index=lambda w: p(w)["r1_split_vcf_idx"],
-        contamination=lambda w: p(w)["r1_contamination"],
+        filtered_vcf=outp("r1_vcf"),
+        filtered_vcf_idx=outp("r1_vcf_idx"),
+        split_vcf=outp("r1_split_vcf"),
+        split_vcf_index=outp("r1_split_vcf_idx"),
+        contamination=outp("r1_contamination"),
     log:
         log_path("{sample}", "m2_filter_contamination_split.log")
     params:
