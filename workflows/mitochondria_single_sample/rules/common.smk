@@ -536,6 +536,22 @@ def outp(key: str) -> str:
     return WILDCARD_PATHS[key]
 
 
+def outp_many(*keys: str) -> List[str]:
+    """返回多个含 ``{sample}`` 通配符的输出路径模板列表。
+
+    用于 wrapper 以目录形式写出、但下游规则需要按具体文件解析依赖的场景：
+    Snakemake 不会把 ``directory()`` 输出内的子文件自动视为该规则的产出，
+    因此必须在同一规则的 ``output:`` 中显式列出这些文件。
+
+    Args:
+        *keys (str): ``stage_paths`` 返回字典中的逻辑文件名键。
+
+    Returns:
+        List[str]: 含 ``{sample}`` 通配符的绝对路径模板列表。
+    """
+    return [WILDCARD_PATHS[key] for key in keys]
+
+
 def all_outputs() -> List[str]:
     """返回 rule all 所需的所有样本级最终文件与 QC 文件。
 

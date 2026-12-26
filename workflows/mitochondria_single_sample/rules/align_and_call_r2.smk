@@ -29,6 +29,12 @@ rule align_to_mt_reg_shifted_and_metrics:
         mt_interval_list=lambda w: p(w)["mt_interval_list_self"],
     output:
         directory(align_r2_out("{sample}")),
+        outp_many(
+            "mt_aligned_bam", "mt_aligned_bai",
+            "shifted_mt_aligned_bam", "shifted_mt_aligned_bai",
+            "nuc_and_mt_aligned_bam", "nuc_and_mt_aligned_bai",
+            "nuc_and_shifted_mt_aligned_bam", "nuc_and_shifted_mt_aligned_bai",
+        ),
         duplicate_metrics=outp("r2_duplicate_metrics"),
         wgs_metrics=outp("r2_wgs_metrics"),
         theoretical_sensitivity=outp("r2_theoretical_sensitivity"),

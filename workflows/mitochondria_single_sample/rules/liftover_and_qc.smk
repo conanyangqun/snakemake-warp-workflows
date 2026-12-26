@@ -52,6 +52,10 @@ rule liftover_vcf_and_get_coverage:
         ref_dict=ref("mt_dict"),
     output:
         directory(liftover_out("{sample}")),
+        outp_many(
+            "final_vcf", "final_rejected_vcf", "liftover_fix_pipeline_log",
+            "self_coverage_table", "gap_coverage", "liftoverStats",
+        ),
     log:
         log_path("{sample}", "liftover_vcf_and_get_coverage.log")
     params:
