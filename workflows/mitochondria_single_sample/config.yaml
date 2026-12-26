@@ -1,0 +1,56 @@
+samples: "samples.tsv"
+input_dir: ""
+output_dir: "results"
+reference_dir: "gs://gcp-public-data--broad-references/hg38/v0/"
+scripts_dir: ""
+container_dir: ""
+
+references:
+  ref_fasta: "Homo_sapiens_assembly38.fasta"
+  ref_fasta_index: "Homo_sapiens_assembly38.fasta.fai"
+  ref_dict: "Homo_sapiens_assembly38.dict"
+  mt_fasta: "chrM/Homo_sapiens_assembly38.chrM.fasta"
+  mt_fasta_index: "chrM/Homo_sapiens_assembly38.chrM.fasta.fai"
+  mt_dict: "chrM/Homo_sapiens_assembly38.chrM.dict"
+  mt_interval_list: "chrM/chrM.hg38.interval_list"
+  nuc_interval_list: "NUMTv3_all385.hg38.interval_list"
+  blacklisted_sites: "chrM/blacklist_sites.hg38.chrM.bed"
+  blacklisted_sites_index: "chrM/blacklist_sites.hg38.chrM.bed.idx"
+  control_region_shifted_reference_interval_list: "chrM/control_region_shifted.chrM.interval_list"
+  non_control_region_interval_list: "chrM/non_control_region.chrM.interval_list"
+
+# mtSwirl (https://github.com/rahulg603/mtSwirl/tree/main/WDL/scripts) 辅助脚本
+scripts:
+  hail_liftover: "fix_liftover.py"
+  fa_renaming_script: "compatibilify_fa_intervals_consensus.R"
+  check_variant_bounds_script: "check_variant_bounds.R"
+  check_hom_overlap_script: "check_overlapping_homoplasmies.R"
+  json_tools: "jsontools.py"
+
+options:
+  force_manual_download: false
+  requester_pays_project: ""
+  printreads_extra_args: ""
+  printreads_mem: 4
+  max_read_length: 151
+  coverage_cap: 100000
+  skip_restore_hardclips: false
+  n_shift: 8000
+  n_cpu_subsetbam: 1
+  n_cpu_bwa: 2
+  use_haplotype_caller_nucdna: true
+  haplotype_caller_nucdna_dp_lower_bound: 10
+  m2_extra_args: ""
+  m2_filter_extra_args: ""
+  vaf_filter_threshold: null
+  f_score_beta: null
+  verifyBamID: null
+  compress_output_vcf: false
+  compute_numt_coverage: false
+
+containers:
+  gatk: "docker://us.gcr.io/broad-gatk/gatk:4.2.6.0"
+  gatk_samtools: "docker://rahulg603/gatk_samtools_docker"
+  genomes_cloud: "docker://us.gcr.io/broad-gotc-prod/genomes-in-the-cloud:2.4.2-1552931386"
+  ucsc: "docker://rahulg603/ucsc_docker"
+  haplochecker: "docker://rahulg603/haplochecker_docker"

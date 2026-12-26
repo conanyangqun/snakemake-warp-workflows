@@ -1,0 +1,6 @@
+key	docker_image	local_sif	used_by
+gatk	us.gcr.io/broad-gatk/gatk:4.2.6.0	gatk_v4.2.6.0.sif	Round 1/2 Mutect2、HaplotypeCaller、FilterMutectCalls、LiftoverVcf、MergeVcfs 等（WDL gatk_version 默认值）
+gatk_samtools	rahulg603/gatk_samtools_docker	gatk_samtools_docker.sif	MongoSubsetBamToChrMAndRevert（WDL gatk_samtools_docker，亦可用 us.gcr.io/broad-gotc-prod/genomes-in-the-cloud:2.4.2-1552931386）
+genomes_cloud	us.gcr.io/broad-gotc-prod/genomes-in-the-cloud:2.4.2-1552931386	genomes-in-the-cloud_v2.4.2-1552931386.sif	MongoProduceSelfReference、MongoAlignToMtRegShiftedAndMetrics、MongoLiftoverVCFAndGetCoverage、NucCoverageAtEveryBase、CreateSpanIntervalsWithDict、MoveChainToZero（WDL 硬编码镜像）
+ucsc	rahulg603/ucsc_docker	ucsc_docker.sif	ChainSwap、MongoChainSwapLiftoverBed、MongoLiftoverSelfAndCollectOutputs、LiftOverAndJoinCoverage（WDL ucsc_docker）
+haplochecker	rahulg603/haplochecker_docker	haplochecker_docker.sif	GetContamination / haplocheckCLI.jar（WDL haplochecker_docker）

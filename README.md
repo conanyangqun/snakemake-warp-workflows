@@ -7,4 +7,5 @@
 
 当前已实现：
 - [WGS 胚系单样本流程](workflows/wgs_germline_single_sample/README.md)
-- [WES 胚系单样本流程](workflows/wes_germline_single_sample/README.md)。
+- [WES 胚系单样本流程](workflows/wes_germline_single_sample/README.md)
+- [线粒体单样本流程](workflows/mitochondria_single_sample/README.md)。
